@@ -1,8 +1,8 @@
-import { Reveal } from "#components/reveal";
+import { SplitSection } from "#components/split-section";
 import { SectionHeading } from "#components/section-heading";
 import { docs } from "#constants";
 import { revealVariants, revealViewport, staggerVariants } from "#lib/motion";
-import { sectionClassName } from "#lib/section";
+import { interactiveCardClassName } from "#lib/styles";
 import { cn } from "#lib/utils";
 import {
   ArrowUpRightIcon,
@@ -20,7 +20,6 @@ const protections: {
   title: string;
   description: string;
   href: string;
-  className: string;
 }[] = [
   {
     Icon: ShieldCheckIcon,
@@ -28,7 +27,6 @@ const protections: {
     description:
       "The OpenID Connect flow designed for public clients. An intercepted code is useless without the verifier only your app holds.",
     href: docs("/resources/why-no-client-secret"),
-    className: "lg:col-span-3",
   },
   {
     Icon: CpuIcon,
@@ -36,7 +34,6 @@ const protections: {
     description:
       "Tokens never touch localStorage or sessionStorage, and sessions are still restored transparently on reload.",
     href: docs("/resources/third-party-cookies-and-session-restoration"),
-    className: "lg:col-span-3",
   },
   {
     Icon: FingerprintIcon,
@@ -44,7 +41,6 @@ const protections: {
     description:
       "Tokens are bound to a private key held by your app. In auto mode, it is used whenever your provider supports it.",
     href: docs("/security-features/dpop"),
-    className: "lg:col-span-2",
   },
   {
     Icon: RefreshCcwIcon,
@@ -52,7 +48,6 @@ const protections: {
     description:
       "Your code only ever sees tokens with a fake signature. The real one is restored as the request leaves, for trusted hosts only.",
     href: docs("/security-features/token-substitution"),
-    className: "lg:col-span-2",
   },
   {
     Icon: SnowflakeIcon,
@@ -60,57 +55,58 @@ const protections: {
     description:
       "Core APIs like fetch are frozen before your app loads, so no script can patch them to steal tokens.",
     href: docs("/security-features/browser-runtime-freeze"),
-    className: "lg:col-span-2",
   },
 ];
 
 export function Security() {
   return (
-    <section className={sectionClassName}>
-      <Reveal>
-        <SectionHeading eyebrow="Security" title="Security built for browser-first apps.">
+    <SplitSection
+      textSide="end"
+      text={
+        <SectionHeading align="start" level={3} title="Protections that run before your app does.">
           <p>
             Keeping tokens safe in the browser takes more than implementing a login flow. oidc-spa
             brings together protections designed for this architecture.
           </p>
         </SectionHeading>
-      </Reveal>
-
-      <m.ul
-        variants={staggerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={revealViewport}
-        className="mx-auto mt-12 grid max-w-6xl gap-4 sm:mt-16 sm:grid-cols-2 lg:grid-cols-6"
-      >
-        {protections.map(({ Icon, title, description, href, className }, index) => (
-          <m.li
-            key={title}
-            variants={revealVariants}
-            className={cn(index === protections.length - 1 && "sm:col-span-2", className)}
-          >
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex h-full flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground transition-colors duration-200 ease-out outline-none hover:border-brand/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+      }
+      visual={
+        <m.ul
+          variants={staggerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={revealViewport}
+          className="grid gap-2.5 sm:grid-cols-2"
+        >
+          {protections.map(({ Icon, title, description, href }, index) => (
+            <m.li
+              key={title}
+              variants={revealVariants}
+              className={cn(index === protections.length - 1 && "sm:col-span-2")}
             >
-              <span className="flex items-center justify-between">
-                <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-brand">
-                  <Icon aria-hidden="true" className="size-4" />
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn("group flex h-full flex-col gap-3 p-5", interactiveCardClassName)}
+              >
+                <span className="flex items-center justify-between">
+                  <Icon aria-hidden="true" className="size-5 text-brand" />
+                  <ArrowUpRightIcon
+                    aria-hidden="true"
+                    className="size-3.5 text-subtle opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                  />
                 </span>
-                <ArrowUpRightIcon
-                  aria-hidden="true"
-                  className="size-4 text-muted-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                />
-              </span>
-              <span className="font-medium">{title}</span>
-              <span className="text-sm text-pretty text-muted-foreground">{description}</span>
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </m.li>
-        ))}
-      </m.ul>
-    </section>
+                <span className="mt-2 flex flex-col gap-1 text-pretty">
+                  <span className="text-card-title font-medium text-strong">{title}</span>
+                  <span className="text-sm text-default">{description}</span>
+                </span>
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </m.li>
+          ))}
+        </m.ul>
+      }
+    />
   );
 }

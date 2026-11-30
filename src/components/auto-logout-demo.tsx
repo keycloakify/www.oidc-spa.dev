@@ -1,4 +1,6 @@
+import { codeHeaderClassName } from "#components/code-block";
 import { Button } from "#components/ui/button";
+import { inlineCodeClassName } from "#lib/styles";
 import { cn } from "#lib/utils";
 import { LogOutIcon, MousePointer2Icon } from "lucide-react";
 import { useInView } from "motion/react";
@@ -77,18 +79,18 @@ export function AutoLogoutDemo(props: { className?: string }) {
     <div
       ref={ref}
       className={cn(
-        "overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm",
+        "overflow-hidden rounded-window border border-code-border bg-code text-code-foreground shadow-raised",
         className,
       )}
     >
       {/* Two tabs of the same app: logging out in one logs out the other. */}
-      <div className="flex items-end gap-1 bg-muted/60 px-2 pt-2">
+      <div className={cn(codeHeaderClassName, "flex items-end gap-1 border-b-0 px-2 pt-2")}>
         {TABS.map((tab, index) => (
           <span
             key={tab}
             className={cn(
-              "flex min-w-0 flex-1 items-center gap-1.5 rounded-t-md px-3 py-1.5 text-xs transition-colors duration-300 sm:max-w-44",
-              index === 0 ? "bg-card text-foreground" : "text-muted-foreground",
+              "flex min-w-0 flex-1 items-center gap-1.5 rounded-t-control px-3 py-1.5 text-xs transition-colors duration-300 sm:max-w-44",
+              index === 0 ? "bg-card text-strong" : "text-default",
             )}
           >
             <span
@@ -102,7 +104,7 @@ export function AutoLogoutDemo(props: { className?: string }) {
         ))}
       </div>
       <div className="flex items-center border-b px-3 py-2">
-        <span className="flex-1 truncate rounded-md border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground">
+        <span className={cn("flex-1 truncate", inlineCodeClassName)}>
           {state.kind === "logged out" ? "app.example.com/logged-out" : "app.example.com/dashboard"}
         </span>
       </div>
@@ -111,10 +113,10 @@ export function AutoLogoutDemo(props: { className?: string }) {
         {state.kind === "logged out" ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <span className="flex size-10 items-center justify-center rounded-full bg-muted">
-              <LogOutIcon aria-hidden="true" className="size-4" />
+              <LogOutIcon aria-hidden="true" className="size-5" />
             </span>
             <span className="font-medium">You have been logged out</span>
-            <span className="max-w-64 text-sm text-pretty text-muted-foreground">
+            <span className="max-w-64 text-sm text-pretty text-default">
               Your session ended after a period of inactivity, in every open tab.
             </span>
             <Button size="sm" onClick={() => setState({ kind: "active" })}>
@@ -124,15 +126,15 @@ export function AutoLogoutDemo(props: { className?: string }) {
         ) : (
           <>
             <div aria-hidden="true" className="flex h-full flex-col gap-3 p-5">
-              <span className="h-4 w-1/3 rounded bg-muted" />
+              <span className="h-4 w-1/3 rounded-full bg-muted" />
               <div className="grid grid-cols-3 gap-3">
-                <span className="h-16 rounded-lg border bg-muted/40" />
-                <span className="h-16 rounded-lg border bg-muted/40" />
-                <span className="h-16 rounded-lg border bg-muted/40" />
+                <span className="h-16 rounded-control border bg-muted/40" />
+                <span className="h-16 rounded-control border bg-muted/40" />
+                <span className="h-16 rounded-control border bg-muted/40" />
               </div>
-              <span className="h-3 w-full rounded bg-muted/70" />
-              <span className="h-3 w-5/6 rounded bg-muted/70" />
-              <span className="h-3 w-2/3 rounded bg-muted/70" />
+              <span className="h-3 w-full rounded-full bg-muted/70" />
+              <span className="h-3 w-5/6 rounded-full bg-muted/70" />
+              <span className="h-3 w-2/3 rounded-full bg-muted/70" />
             </div>
 
             <div
@@ -144,12 +146,12 @@ export function AutoLogoutDemo(props: { className?: string }) {
             >
               <div
                 role="alert"
-                className="flex max-w-72 flex-col items-center gap-2 rounded-xl border bg-popover p-5 text-center shadow-lg"
+                className="flex max-w-72 flex-col items-center gap-2 rounded-card bg-popover p-5 text-center shadow-menu"
               >
                 <span className="font-medium">Are you still there?</span>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-default">
                   You will be logged out in{" "}
-                  <span className="font-mono font-medium text-foreground tabular-nums">
+                  <span className="font-mono font-medium text-strong tabular-nums">
                     {state.kind === "warning" ? state.secondsLeft : COUNTDOWN_SECONDS}
                   </span>{" "}
                   seconds.
@@ -158,8 +160,8 @@ export function AutoLogoutDemo(props: { className?: string }) {
             </div>
 
             {state.kind === "active" && (
-              <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs text-muted-foreground">
-                <MousePointer2Icon aria-hidden="true" className="size-3" />
+              <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs text-default">
+                <MousePointer2Icon aria-hidden="true" className="size-3.5" />
                 Stop moving your pointer to see the warning
               </span>
             )}

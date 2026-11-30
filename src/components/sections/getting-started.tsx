@@ -1,13 +1,19 @@
+import { SplitSection } from "#components/split-section";
+import {
+  codeFrameClassName,
+  codeHeaderClassName,
+  codeLabelClassName,
+} from "#components/code-block";
 import { CopyButton } from "#components/copy-button";
 import { ExternalLink } from "#components/external-link";
 import { ProviderLogo } from "#components/provider-logos";
-import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { TechLogo } from "#components/tech-logos";
 import { Button } from "#components/ui/button";
 import { docs, DOCUMENTATION_URL, EXAMPLES_URL, GITHUB_REPO_URL } from "#constants";
 import { getProviderGuideUrl, type Provider, PROVIDERS } from "#lib/providers";
-import { GETTING_STARTED_ID, sectionClassName } from "#lib/section";
+import { GETTING_STARTED_ID } from "#lib/section";
+import { chipClassName } from "#lib/styles";
 import { cn } from "#lib/utils";
 import { ArrowUpRightIcon, CodeIcon, InfoIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import * as m from "motion/react-m";
@@ -101,11 +107,11 @@ const LOGO_NAMES: Partial<Record<string, string>> = {
   "TanStack Router": "TanStack Start",
 };
 
-function OptionLogo(props: { option: string }) {
+export function OptionLogo(props: { option: string }) {
   const { option } = props;
 
   if (option === "Non-JS API Server") {
-    return <CodeIcon aria-hidden="true" className="size-4 shrink-0" />;
+    return <CodeIcon aria-hidden="true" className="size-3.5 shrink-0" />;
   }
 
   return <TechLogo name={LOGO_NAMES[option] ?? option} />;
@@ -139,9 +145,7 @@ function getRenderingNotice(stack: Stack): React.ReactNode {
     case "TanStack Start":
     case "Next.js": {
       const exampleUrl =
-        stack === "Next.js"
-          ? "https://next.oidc-spa.dev/"
-          : "https://tanstack-start.oidc-spa.dev/";
+        stack === "Next.js" ? "https://next.oidc-spa.dev/" : "https://tanstack-start.oidc-spa.dev/";
 
       return (
         <p>
@@ -249,7 +253,7 @@ export function GettingStarted() {
         isProvider(option) ? (
           <ProviderLogo provider={option} />
         ) : (
-          <PlusIcon aria-hidden="true" className="size-4 shrink-0" />
+          <PlusIcon aria-hidden="true" className="size-3.5 shrink-0" />
         )
       }
     >
@@ -318,80 +322,91 @@ export function GettingStarted() {
   ];
 
   return (
-    <section id={GETTING_STARTED_ID} className={cn(sectionClassName, "scroll-mt-16")}>
-      <Reveal>
-        <SectionHeading eyebrow="Getting started" title="One library for all your auth needs.">
-          <p>
-            A single MIT library covering authentication and authorization. Build your setup prompt
-            below, or head over to <ExternalLink href={DOCUMENTATION_URL}>the docs</ExternalLink>.
-          </p>
-        </SectionHeading>
-      </Reveal>
-
-      <Reveal className="mx-auto mt-12 grid max-w-6xl gap-10 sm:mt-16 lg:grid-cols-[1fr_1fr] lg:gap-12">
-        <ol className="flex flex-col gap-8">
-          {steps.map((step, index) => (
-            <li key={index} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="flex size-6 shrink-0 items-center justify-center rounded-full border bg-muted/50 font-mono text-xs text-muted-foreground"
-              >
-                {index + 1}
-              </span>
-              <div className="min-w-0 flex-1">{step}</div>
-            </li>
-          ))}
-        </ol>
-
-        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
-          <div className="overflow-hidden rounded-xl border bg-card">
-            <div className="flex h-10 items-center justify-between gap-3 border-b bg-muted/40 ps-4 pe-1.5">
-              <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <SparklesIcon aria-hidden="true" className="size-3.5 text-brand" />
-                Your prompt
-              </span>
-              <CopyButton text={prompt} />
-            </div>
-            <p
-              aria-live="polite"
-              className="px-4 py-4 font-mono text-xs leading-6 whitespace-pre-wrap"
-            >
-              {promptLines.map(({ prefix, choice, suffix }, index) => (
-                <Fragment key={index}>
-                  {prefix.startsWith("https://") ? <BreakableUrl url={prefix} /> : prefix}
-                  {choice !== undefined && <Choice value={choice} />}
-                  {suffix}
-                  {index < promptLines.length - 1 && "\n"}
-                </Fragment>
-              ))}
+    <SplitSection
+      id={GETTING_STARTED_ID}
+      textSide="end"
+      sticky="visual"
+      text={
+        <>
+          <SectionHeading align="start" title="Start from a working example.">
+            <p>
+              Pick your stack, then paste the prompt into your coding agent: it starts from the
+              closest example and sets everything up. Prefer reading first? Head over to{" "}
+              <ExternalLink href={DOCUMENTATION_URL}>the docs</ExternalLink>.
             </p>
-            <div className="flex border-t bg-muted/20 p-1.5">
-              <Button
-                variant="ghost"
-                size="sm"
-                nativeButton={false}
-                render={
-                  <a
-                    href={`${EXAMPLES_URL}/${exampleFolder}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-                className="text-muted-foreground"
+          </SectionHeading>
+          <ol className="flex flex-col gap-8">
+            {steps.map((step, index) => (
+              <li key={index} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs text-default"
+                >
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">{step}</div>
+              </li>
+            ))}
+          </ol>
+        </>
+      }
+      visual={
+        <>
+          <div>
+            <div className={codeFrameClassName}>
+              <div
+                className={cn(
+                  codeHeaderClassName,
+                  "flex h-10 items-center justify-between gap-3 ps-4 pe-1.5",
+                )}
               >
-                Or open the closest example on GitHub
-                <ArrowUpRightIcon aria-hidden="true" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </Button>
+                <span className={cn(codeLabelClassName, "flex items-center gap-2")}>
+                  <SparklesIcon aria-hidden="true" className="size-3.5 text-brand" />
+                  Your prompt
+                </span>
+                <CopyButton text={prompt} />
+              </div>
+              <p
+                aria-live="polite"
+                className="px-4 py-4 font-mono text-sm leading-5 whitespace-pre-wrap"
+              >
+                {promptLines.map(({ prefix, choice, suffix }, index) => (
+                  <Fragment key={index}>
+                    {prefix.startsWith("https://") ? <BreakableUrl url={prefix} /> : prefix}
+                    {choice !== undefined && <Choice value={choice} />}
+                    {suffix}
+                    {index < promptLines.length - 1 && "\n"}
+                  </Fragment>
+                ))}
+              </p>
+              <div className="flex border-t border-code-border bg-code-header p-1.5">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  nativeButton={false}
+                  render={
+                    <a
+                      href={`${EXAMPLES_URL}/${exampleFolder}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  }
+                  className="text-default"
+                >
+                  Or open the closest example on GitHub
+                  <ArrowUpRightIcon aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </Button>
+              </div>
             </div>
           </div>
-          <p className="text-sm text-pretty text-muted-foreground">
+          <p className="text-sm text-pretty text-default">
             Paste it into your coding agent of choice. It will start from the closest example and
             set everything up.
           </p>
-        </div>
-      </Reveal>
-    </section>
+        </>
+      }
+    />
   );
 }
 
@@ -428,8 +443,8 @@ function Choice(props: { value: string }) {
   return (
     <m.span
       key={value}
-      initial={{ backgroundColor: "oklch(0.714 0.203 305.504 / 0.35)" }}
-      animate={{ backgroundColor: "oklch(0.714 0.203 305.504 / 0)" }}
+      initial={{ backgroundColor: "rgb(16 75 255 / 0.25)" }}
+      animate={{ backgroundColor: "rgb(16 75 255 / 0)" }}
       transition={{ duration: 0.9, ease: "easeOut" }}
       className="rounded-sm font-medium text-brand"
     >
@@ -438,25 +453,25 @@ function Choice(props: { value: string }) {
   );
 }
 
-function Note(props: { children: React.ReactNode }) {
+export function Note(props: { children: React.ReactNode }) {
   const { children } = props;
 
-  return <p className="text-xs text-pretty text-muted-foreground">{children}</p>;
+  return <p className="text-xs text-pretty text-default">{children}</p>;
 }
 
 /** What to know before picking this option, standing out more than a note. */
-function Notice(props: { children: React.ReactNode }) {
+export function Notice(props: { children: React.ReactNode }) {
   const { children } = props;
 
   return (
-    <div className="flex gap-2.5 rounded-lg border bg-muted/40 p-3 text-xs text-pretty text-muted-foreground">
-      <InfoIcon aria-hidden="true" className="mt-px size-3.5 shrink-0 text-brand" />
+    <div className="flex gap-2.5 rounded-panel border border-brand/25 bg-primary/5 px-3 py-2 text-sm text-pretty text-brand">
+      <InfoIcon aria-hidden="true" className="mt-0.75 size-3.5 shrink-0" />
       <div className="flex flex-col gap-2">{children}</div>
     </div>
   );
 }
 
-function OptionGroup<T extends string>(props: {
+export function OptionGroup<T extends string>(props: {
   label: string;
   options: readonly T[];
   value: T;
@@ -472,15 +487,7 @@ function OptionGroup<T extends string>(props: {
       <legend className="mb-3 flex min-h-6 items-center text-sm font-medium">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <label
-            key={option}
-            className={cn(
-              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-colors duration-200 ease-out has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-              option === value
-                ? "border-brand/60 bg-primary/10 text-foreground"
-                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-            )}
-          >
+          <label key={option} className={cn("cursor-pointer", chipClassName(option === value))}>
             <input
               type="radio"
               name={label}

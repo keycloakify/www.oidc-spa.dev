@@ -1,41 +1,43 @@
 import { useTheme } from "#components/theme-provider";
-import { Button } from "#components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "#components/ui/dropdown-menu";
-import { Moon, Sun } from "lucide-react";
+import { cn } from "#lib/utils";
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 
-export function ModeToggle() {
+const options = [
+  { value: "system", label: "System", Icon: MonitorIcon },
+  { value: "light", label: "Light", Icon: SunIcon },
+  { value: "dark", label: "Dark", Icon: MoonIcon },
+] as const;
+
+/** Three-way theme switch, after Geist's Theme Switcher: one pill, the active option raised. */
+export function ModeToggle(props: { className?: string }) {
+  const { className } = props;
   const { theme, setTheme } = useTheme();
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button variant="outline" size="icon">
-            <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-            <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-            <span className="sr-only">Toggle theme</span>
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-          <DropdownMenuRadioItem value="light" closeOnClick>
-            Light
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="dark" closeOnClick>
-            Dark
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system" closeOnClick>
-            System
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <fieldset
+      className={cn("flex h-9 items-center gap-0.5 rounded-button p-1 shadow-border", className)}
+    >
+      <legend className="sr-only">Theme</legend>
+      {options.map(({ value, label, Icon }) => (
+        <label
+          key={value}
+          title={label}
+          className={cn(
+            "relative flex size-7 cursor-pointer items-center justify-center rounded-chip text-subtle transition-[color,background-color] duration-150 ease-out hover:text-strong has-checked:bg-selected has-checked:text-strong has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+          )}
+        >
+          <input
+            type="radio"
+            name="theme"
+            value={value}
+            checked={theme === value}
+            onChange={() => setTheme(value)}
+            className="sr-only"
+          />
+          <Icon aria-hidden="true" className="size-3.5" />
+          <span className="sr-only">{label}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }

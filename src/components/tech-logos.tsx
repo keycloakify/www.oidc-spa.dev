@@ -75,7 +75,7 @@ export function TechLogo(props: { name: string; className?: string }) {
       viewBox="0 0 24 24"
       aria-hidden="true"
       fill={logo.color ?? "currentColor"}
-      className={cn("size-4 shrink-0", className)}
+      className={cn("size-3.5 shrink-0", className)}
     >
       <path d={logo.path} />
     </svg>

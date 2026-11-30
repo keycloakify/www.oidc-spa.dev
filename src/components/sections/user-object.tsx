@@ -1,11 +1,15 @@
-import { CodeLines } from "#components/code-block";
+import { SplitSection } from "#components/split-section";
+import {
+  CodeLines,
+  codeFrameClassName,
+  codeHeaderClassName,
+  codeLabelClassName,
+} from "#components/code-block";
 import { CopyButton } from "#components/copy-button";
 import { ExternalLink } from "#components/external-link";
-import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#components/ui/tabs";
 import { docs } from "#constants";
-import { sectionClassName } from "#lib/section";
 import { cn } from "#lib/utils";
 import { useState } from "react";
 
@@ -204,39 +208,49 @@ class ShowUserComponent {
 
 export function UserObject() {
   return (
-    <section className={sectionClassName}>
-      <Reveal className="flex flex-col items-center gap-6">
-        <SectionHeading eyebrow="Typed users" title="Your user object, your way.">
-          <p>
-            You decide what a user looks like in your application. Give oidc-spa one function that
-            creates that representation, and use the result throughout your app with full TypeScript
-            support. Build it from ID token claims, access token claims, the userinfo endpoint, your
-            own API, or a combination of those sources.
-          </p>
-        </SectionHeading>
-        <ExternalLink href={docs("/features/user")}>Learn more about the user object</ExternalLink>
-      </Reveal>
-
-      <div className="mx-auto mt-12 grid max-w-6xl gap-10 sm:mt-16 lg:grid-cols-2 lg:gap-6">
-        <Reveal className="flex min-w-0 flex-col gap-3">
-          <StepLabel number={1}>Create it, from the source of your choice</StepLabel>
-          <TabbedCode
-            ariaLabel="Where the user comes from"
-            examples={creations}
-            className="flex-1"
-          />
-        </Reveal>
-
-        <Reveal className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
-          <StepLabel number={2}>Use it anywhere, fully typed</StepLabel>
-          <TabbedCode ariaLabel="Where the user is used" examples={usages} />
-        </Reveal>
-      </div>
-    </section>
+    <SplitSection
+      textSide="end"
+      text={
+        <>
+          <SectionHeading align="start" level={3} title="Your user object, your way.">
+            <p>
+              You decide what a user looks like in your application. Give oidc-spa one function that
+              creates that representation, and use the result throughout your app with full
+              TypeScript support. Build it from ID token claims, access token claims, the userinfo
+              endpoint, your own API, or a combination of those sources.
+            </p>
+          </SectionHeading>
+          <ExternalLink href={docs("/features/user")} className="self-start">
+            Learn more about the user object
+          </ExternalLink>
+        </>
+      }
+      visual={
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-3">
+            <StepLabel number={1}>Create it, from the source of your choice</StepLabel>
+            <div>
+              <TabbedCode ariaLabel="Where the user comes from" examples={creations} />
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <StepLabel number={2}>Use it anywhere, fully typed</StepLabel>
+            <div>
+              <TabbedCode ariaLabel="Where the user is used" examples={usages} />
+            </div>
+          </div>
+        </div>
+      }
+    />
   );
 }
 
 /** Code examples in tabs, each tab as tall as the longest so switching doesn't move the page. */
+/** The "create your user" examples, in their tabbed code frame. */
+export function CreationsCode() {
+  return <TabbedCode ariaLabel="Where the user comes from" examples={creations} />;
+}
+
 function TabbedCode(props: { ariaLabel: string; examples: Example[]; className?: string }) {
   const { ariaLabel, examples, className } = props;
 
@@ -248,25 +262,27 @@ function TabbedCode(props: { ariaLabel: string; examples: Example[]; className?:
     <Tabs
       value={selectedValue}
       onValueChange={(value) => setSelectedValue(String(value))}
-      className={cn(
-        "gap-0 overflow-hidden rounded-xl border bg-card text-card-foreground",
-        className,
-      )}
+      className={cn(codeFrameClassName, "gap-0", className)}
     >
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b bg-muted/40 ps-2 pe-1.5">
+      <div
+        className={cn(
+          codeHeaderClassName,
+          "flex min-h-11 items-center justify-between gap-3 ps-4 pe-1.5",
+        )}
+      >
         <TabsList
           variant="line"
           aria-label={ariaLabel}
           className="no-scrollbar h-11 max-w-full overflow-x-auto overflow-y-hidden"
         >
           {examples.map(({ value, label: tabLabel }) => (
-            <TabsTrigger key={value} value={value} className="px-2">
+            <TabsTrigger key={value} value={value}>
               {tabLabel}
             </TabsTrigger>
           ))}
         </TabsList>
         <span className="flex items-center gap-2">
-          <span className="truncate font-mono text-xs text-muted-foreground max-xl:hidden">
+          <span className={cn(codeLabelClassName, "max-xl:hidden")}>
             {selectedExample.fileName}
           </span>
           <CopyButton text={selectedExample.code} />
@@ -278,7 +294,7 @@ function TabbedCode(props: { ariaLabel: string; examples: Example[]; className?:
           <CodeLines
             code={code}
             isLineDimmed={isLineDimmed}
-            style={{ minHeight: `calc(${maxLineCount} * 1.5rem + 2rem)` }}
+            style={{ minHeight: `calc(${maxLineCount} * 1.25rem + 2rem)` }}
           />
         </TabsContent>
       ))}
@@ -286,12 +302,12 @@ function TabbedCode(props: { ariaLabel: string; examples: Example[]; className?:
   );
 }
 
-function StepLabel(props: { number: number; children: React.ReactNode }) {
+export function StepLabel(props: { number: number; children: React.ReactNode }) {
   const { number, children } = props;
 
   return (
     <span className="flex items-center gap-2.5 text-sm font-medium">
-      <span className="flex size-6 items-center justify-center rounded-full border bg-muted/50 font-mono text-xs text-muted-foreground">
+      <span className="flex size-6 items-center justify-center rounded-full border font-mono text-xs text-default">
         {number}
       </span>
       {children}

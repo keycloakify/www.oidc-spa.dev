@@ -28,6 +28,12 @@ const ThemeProviderContext = createContext<ThemeProviderState>({
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
+
+  // Switch colors in one frame instead of letting every transition run.
+  const style = document.createElement("style");
+  style.textContent = "*,*::before,*::after{transition:none!important}";
+  document.head.appendChild(style);
+
   root.classList.remove("light", "dark");
 
   const resolved =
@@ -39,6 +45,9 @@ function applyTheme(theme: Theme) {
 
   root.classList.add(resolved);
   root.style.colorScheme = resolved;
+
+  void window.getComputedStyle(document.body).opacity;
+  requestAnimationFrame(() => style.remove());
 }
 
 export function ThemeProvider({

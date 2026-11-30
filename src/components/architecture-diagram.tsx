@@ -146,7 +146,7 @@ export function ArchitectureDiagram(props: { className?: string }) {
         <Node
           icon={
             <IconBox>
-              <GlobeIcon aria-hidden="true" className="size-4" />
+              <GlobeIcon aria-hidden="true" className="size-5" />
             </IconBox>
           }
           title="Your app in the browser"
@@ -168,7 +168,7 @@ export function ArchitectureDiagram(props: { className?: string }) {
         <Node
           icon={
             <IconBox>
-              <ServerIcon aria-hidden="true" className="size-4" />
+              <ServerIcon aria-hidden="true" className="size-5" />
             </IconBox>
           }
           title="Your API"
@@ -200,7 +200,7 @@ export function ArchitectureDiagram(props: { className?: string }) {
                   setStepIndex(index);
                   setIsPlaying(false);
                 }}
-                className="group block w-full py-2"
+                className="group block w-full py-2.5"
               >
                 <span className="block h-1 overflow-hidden rounded-full bg-muted transition-colors group-hover:bg-muted-foreground/25">
                   {index < stepIndex || (index === stepIndex && !isPlaying) ? (
@@ -240,12 +240,12 @@ export function ArchitectureDiagram(props: { className?: string }) {
           <button
             type="button"
             onClick={() => setIsPlaying((value) => !value)}
-            className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground motion-reduce:hidden"
+            className="flex shrink-0 items-center gap-1.5 text-xs text-default transition-colors hit-area hover:text-strong motion-reduce:hidden"
           >
             {isPlaying ? (
-              <PauseIcon aria-hidden="true" className="size-3" />
+              <PauseIcon aria-hidden="true" className="size-3.5" />
             ) : (
-              <PlayIcon aria-hidden="true" className="size-3" />
+              <PlayIcon aria-hidden="true" className="size-3.5" />
             )}
             {isPlaying ? "Pause" : "Play"}
             <span className="sr-only"> animation</span>
@@ -261,7 +261,7 @@ function StepLabel(props: { index: number; label: string }) {
 
   return (
     <span className="text-pretty">
-      <span className="me-2 font-mono text-xs text-muted-foreground tabular-nums">
+      <span className="me-2 font-mono text-xs text-default tabular-nums">
         {index + 1}/{STEPS.length}
       </span>
       {label}
@@ -338,11 +338,11 @@ function BrowserWindow(props: { stepIndex: number; provider: Provider }) {
         : "app.example.com";
 
   return (
-    <div className="mx-auto flex w-full max-w-64 flex-col overflow-hidden rounded-lg border bg-background shadow-xs">
+    <div className="mx-auto flex w-full max-w-64 flex-col overflow-hidden rounded-control border bg-background">
       <div className="flex h-7 items-center gap-1 border-b bg-muted/50 px-2">
         <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
         <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-        <span className="ms-1 flex h-4.5 min-w-0 flex-1 items-center rounded border bg-background px-1.5 font-mono text-[0.625rem] text-muted-foreground">
+        <span className="ms-1 flex h-4.5 min-w-0 flex-1 items-center rounded-chip border bg-background px-1.5 font-mono text-[0.625rem] text-default">
           <Swap id={url} delay={navigationDelay} className="justify-start">
             <span className="truncate">{url}</span>
           </Swap>
@@ -407,7 +407,7 @@ function AppPage(props: { stepIndex: number }) {
   return (
     <div className="flex h-full flex-col text-xs">
       <div className="flex h-8 items-center justify-between border-b px-3">
-        <span className="font-semibold">Todos</span>
+        <span className="font-medium">Todos</span>
         <AnimatePresence initial={false}>
           {stepIndex >= 3 && (
             <m.span
@@ -416,7 +416,7 @@ function AppPage(props: { stepIndex: number }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.6 }}
               transition={{ delay: signedInDelay, duration: 0.25, ease: EASE_OUT }}
-              className="flex size-5 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-primary-foreground"
+              className="flex size-5 items-center justify-center rounded-full bg-primary text-[0.625rem] font-medium text-primary-foreground"
             >
               J
             </m.span>
@@ -430,17 +430,17 @@ function AppPage(props: { stepIndex: number }) {
         >
           {screen === "signed out" ? (
             <span className="flex flex-col items-center gap-2">
-              <span className="text-muted-foreground">Sign in to see your todos</span>
+              <span className="text-default">Sign in to see your todos</span>
               <m.span
                 animate={{ scale: [1, 0.92, 1] }}
                 transition={{ delay: 0.15, duration: 0.3 }}
-                className="rounded-md bg-primary px-3 py-1 font-medium text-primary-foreground"
+                className="rounded-chip bg-primary px-3 py-1 font-medium text-primary-foreground"
               >
                 Sign in
               </m.span>
             </span>
           ) : screen === "signing in" ? (
-            <span className="text-muted-foreground">Signing you in…</span>
+            <span className="text-default">Signing you in…</span>
           ) : screen === "signed in" ? (
             <span className="flex items-center gap-1 font-medium">
               <CheckIcon
@@ -450,7 +450,7 @@ function AppPage(props: { stepIndex: number }) {
               Signed in as Jane
             </span>
           ) : screen === "loading" ? (
-            <span className="text-muted-foreground">Loading your todos…</span>
+            <span className="text-default">Loading your todos…</span>
           ) : (
             <ul className="flex w-full flex-col gap-2 text-start">
               {TODOS.map((todo, index) => (
@@ -589,8 +589,8 @@ function ServerLog(props: {
   const visibleEntries = entries.filter((entry) => entry.step <= stepIndex);
 
   return (
-    <div className="mx-auto flex min-h-36 w-full max-w-52 flex-col gap-1.5 overflow-hidden rounded-lg border bg-background p-3 font-mono text-[0.6875rem] shadow-xs">
-      <span className="text-muted-foreground">{host}</span>
+    <div className="mx-auto flex min-h-36 w-full max-w-52 flex-col gap-1.5 overflow-hidden rounded-control border bg-background p-3 font-mono text-[0.6875rem]">
+      <span className="text-default">{host}</span>
       <ul className="flex flex-col gap-0.5">
         <AnimatePresence>
           {visibleEntries.length === 0 ? (
@@ -599,7 +599,7 @@ function ServerLog(props: {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.15 } }}
-              className="text-muted-foreground"
+              className="text-default"
             >
               Waiting…
             </m.li>
@@ -623,7 +623,7 @@ function ServerLog(props: {
                   entry.isSuccess === true && "text-emerald-600 dark:text-emerald-400",
                 )}
               >
-                {entry.isSuccess === true && <CheckIcon aria-hidden="true" className="size-3" />}
+                {entry.isSuccess === true && <CheckIcon aria-hidden="true" className="size-3.5" />}
                 {entry.text}
               </m.li>
             ))
@@ -646,7 +646,7 @@ function Node(props: {
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground transition-[box-shadow,border-color] duration-500 ease-out",
+        "flex flex-col gap-4 rounded-card border bg-background p-4 text-strong transition-[box-shadow,border-color] duration-500 ease-out",
         isActive && "border-brand/50 shadow-[0_0_0_4px] shadow-primary/10",
       )}
     >
@@ -654,7 +654,7 @@ function Node(props: {
         {icon}
         <div className="flex min-w-0 flex-col">
           <span className="text-sm font-medium">{title}</span>
-          <span className="text-xs text-pretty text-muted-foreground">{subtitle}</span>
+          <span className="text-xs text-pretty text-default">{subtitle}</span>
         </div>
       </div>
       {children}
@@ -666,9 +666,7 @@ function IconBox(props: { children: React.ReactNode }) {
   const { children } = props;
 
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-brand">
-      {children}
-    </span>
+    <span className="flex size-8 shrink-0 items-center justify-center text-brand">{children}</span>
   );
 }
 
@@ -677,7 +675,7 @@ function ProviderLogos(props: { activeProvider: Provider }) {
   const { activeProvider } = props;
 
   return (
-    <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-2">
+    <span className="flex h-8 shrink-0 items-center gap-1.5">
       {PROVIDERS.map((provider) => (
         <ProviderLogo
           key={provider}
@@ -730,7 +728,7 @@ function Connector(props: { stepIndex: number; travel: Travel | undefined }) {
                     : "max-lg:top-0 max-lg:h-[calc(var(--p)*100%)] lg:left-0 lg:w-[calc(var(--p)*100%)]",
               )}
             />
-            <span className="absolute grid rounded-full border border-brand/50 bg-background px-2 py-0.5 font-mono text-[0.625rem] whitespace-nowrap text-foreground shadow-[0_0_14px] shadow-primary/25 max-lg:top-[calc(var(--p)*100%)] max-lg:left-1/2 max-lg:[translate:-50%_calc(var(--p)*-100%)] lg:top-1/2 lg:left-[calc(var(--p)*100%)] lg:[translate:calc(var(--p)*-100%)_-50%]">
+            <span className="absolute grid rounded-full border border-brand/50 bg-background px-2 py-0.5 font-mono text-[0.625rem] whitespace-nowrap text-strong shadow-[0_0_14px] shadow-primary/25 max-lg:top-[calc(var(--p)*100%)] max-lg:left-1/2 max-lg:[translate:-50%_calc(var(--p)*-100%)] lg:top-1/2 lg:left-[calc(var(--p)*100%)] lg:[translate:calc(var(--p)*-100%)_-50%]">
               {isRoundTrip ? (
                 <>
                   {/* The request label on the way out, the response label on the way back. */}

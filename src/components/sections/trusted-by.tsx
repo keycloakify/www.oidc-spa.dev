@@ -1,10 +1,15 @@
+import { cardClassName, popoverPopupClassName } from "#lib/styles";
+import { cn } from "#lib/utils";
+import { SectionHeading } from "#components/section-heading";
+import { Reveal } from "#components/reveal";
+import { sectionClassName } from "#lib/section";
 import { Popover } from "@base-ui/react/popover";
 import phaseTwoSvgUrl from "#assets/img/phasetwo.svg";
 import gouvSvgUrl from "#assets/img/users/gouv.svg";
 import inseeSvgUrl from "#assets/img/users/insee.svg";
 import onyxiaSvgUrl from "#assets/img/users/onyxia.svg";
-import { Eyebrow } from "#components/eyebrow";
 import { ExternalLink } from "#components/external-link";
+import { Testimonials } from "#components/testimonials";
 
 type User = {
   name: string;
@@ -15,6 +20,7 @@ type User = {
   links: { label: string; href: string }[];
 };
 
+// Every logo is 24px tall, marks and wordmarks alike.
 // Logos are rendered in the text color so the strip reads as one row in both themes.
 const monochromeClassName = "w-auto brightness-0 dark:invert";
 
@@ -25,10 +31,10 @@ const users: User[] = [
       <img
         src={gouvSvgUrl}
         alt=""
-        width={28}
-        height={28}
+        width={24}
+        height={24}
         loading="lazy"
-        className="size-7 rounded-sm"
+        className="size-6 rounded-sm"
       />
     ),
     hasWordmark: false,
@@ -64,10 +70,10 @@ const users: User[] = [
       <img
         src={onyxiaSvgUrl}
         alt=""
-        width={42}
-        height={28}
+        width={36}
+        height={24}
         loading="lazy"
-        className={`h-7 ${monochromeClassName}`}
+        className={`h-6 ${monochromeClassName}`}
       />
     ),
     hasWordmark: false,
@@ -81,10 +87,10 @@ const users: User[] = [
       <img
         src={phaseTwoSvgUrl}
         alt=""
-        width={130}
-        height={33}
+        width={95}
+        height={24}
         loading="lazy"
-        className={`h-7 ${monochromeClassName}`}
+        className={`h-6 ${monochromeClassName}`}
       />
     ),
     hasWordmark: true,
@@ -96,23 +102,38 @@ const users: User[] = [
 
 export function TrustedBy() {
   return (
-    <section className="wrapper border-t md:tick-left md:tick-right">
-      <div className="px-5 pt-8 pb-5 text-center sm:px-10">
-        <Eyebrow>Trusted in production by</Eyebrow>
-      </div>
-      {/* The gaps show the background through, drawing the dividers in any layout. */}
-      <ul className="grid grid-cols-2 gap-px border-t bg-border sm:grid-cols-4">
-        {users.map((user) => (
-          <li key={user.name} className="bg-background">
-            <UserItem user={user} />
-          </li>
-        ))}
-      </ul>
+    <section className={sectionClassName}>
+      <Reveal className="flex flex-col items-center gap-10">
+        <SectionHeading title="Trusted in production.">
+          <p>Government agencies, open-source platforms and developers rely on it every day.</p>
+        </SectionHeading>
+        <UserTiles className="w-full sm:grid-cols-4" />
+        <Testimonials className="w-full" />
+      </Reveal>
     </section>
   );
 }
 
 /** A logo that tells how the organization uses oidc-spa, on hover or on tap. */
+/** The organizations' logos as tinted tiles. */
+export function UserTiles(props: { className?: string }) {
+  return (
+    <ul className={cn("grid grid-cols-2 gap-2.5", props.className)}>
+      {users.map((user) => (
+        <li
+          key={user.name}
+          className={cn(
+            "overflow-hidden transition-colors duration-150 ease-out hover:border-border-strong has-data-popup-open:border-border-strong",
+            cardClassName,
+          )}
+        >
+          <UserItem user={user} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function UserItem(props: { user: User }) {
   const { name, logo, hasWordmark, description, links } = props.user;
 
@@ -121,16 +142,16 @@ function UserItem(props: { user: User }) {
       <Popover.Trigger
         openOnHover
         delay={150}
-        className="flex size-full cursor-default items-center justify-center gap-2.5 px-4 py-6 text-lg font-medium tracking-tight text-foreground opacity-70 transition-[opacity,background-color] duration-200 ease-out outline-none hover:bg-muted/40 hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset data-popup-open:bg-muted/40 data-popup-open:opacity-100"
+        className="flex size-full cursor-default items-center justify-center gap-2.5 px-4 py-6 text-lg font-medium text-strong opacity-70 transition-opacity duration-150 ease-out outline-none hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset data-popup-open:opacity-100"
       >
         {logo}
         {hasWordmark ? <span className="sr-only">{name}</span> : name}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" sideOffset={8} collisionPadding={16} className="z-50">
-          <Popover.Popup className="flex w-80 max-w-[calc(100vw-2rem)] origin-(--transform-origin) flex-col gap-3 rounded-xl border bg-popover p-4 text-sm text-popover-foreground shadow-lg transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+          <Popover.Popup className={popoverPopupClassName}>
             <Popover.Title className="font-medium">{name}</Popover.Title>
-            <Popover.Description className="text-pretty text-muted-foreground">
+            <Popover.Description className="text-pretty text-default">
               {description}
             </Popover.Description>
             <ul className="flex flex-wrap gap-x-4 gap-y-1">

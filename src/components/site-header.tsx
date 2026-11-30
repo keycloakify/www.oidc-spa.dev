@@ -22,7 +22,7 @@ const links = [
 ];
 
 const navLinkClassName =
-  "rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted/60 hover:text-foreground";
+  "rounded-control px-3 py-1.5 text-sm text-default transition-colors duration-150 ease-out hover:bg-selected hover:text-strong";
 
 /** Marks a link that leaves the site and opens in a new tab. */
 function ExternalMark(props: { className?: string }) {
@@ -30,7 +30,7 @@ function ExternalMark(props: { className?: string }) {
 
   return (
     <>
-      <ArrowUpRightIcon aria-hidden="true" className={cn("size-3 opacity-60", className)} />
+      <ArrowUpRightIcon aria-hidden="true" className={cn("size-3.5 text-subtle", className)} />
       <span className="sr-only">(opens in a new tab)</span>
     </>
   );
@@ -38,8 +38,8 @@ function ExternalMark(props: { className?: string }) {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-md">
-      <div className="wrapper flex items-center justify-between gap-4 border-b px-5 py-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b bg-background/85 backdrop-blur-md">
+      <div className="wrapper flex items-center justify-between gap-4 px-5 py-4 sm:px-10">
         <Link
           to="/"
           className="flex items-center gap-2"
@@ -47,12 +47,12 @@ export function SiteHeader() {
           onClick={() => window.scrollTo({ top: 0 })}
         >
           <img src={logoSvgUrl} alt="" className="size-8" />
-          <span className="font-medium tracking-tight whitespace-nowrap">
-            oidc<span className="font-semibold text-brand">-spa</span>
+          <span className="text-base font-medium whitespace-nowrap text-strong">
+            oidc<span className="text-brand">-spa</span>
           </span>
         </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2 [&_[data-slot=button]]:h-9 [&_[data-slot=button]]:rounded-button [&_[data-slot=button]]:min-w-9 [&_[data-slot=button]]:hit-area">
           <nav className="hidden items-center gap-1 md:flex">
             {links.map(({ label, href }) => (
               <a

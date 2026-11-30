@@ -1,10 +1,9 @@
+import { SplitSection } from "#components/split-section";
 import { AutoLogoutDemo } from "#components/auto-logout-demo";
 import { ExternalLink } from "#components/external-link";
-import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { docs } from "#constants";
-import { sectionClassName } from "#lib/section";
-import { CheckIcon } from "lucide-react";
+import { CheckList } from "#components/feature-list";
 
 const perks = [
   "Automatic token renewal and session restoration.",
@@ -14,39 +13,25 @@ const perks = [
 
 export function Session() {
   return (
-    <section className={sectionClassName}>
-      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <Reveal className="flex flex-col gap-6">
-          <SectionHeading
-            align="start"
-            eyebrow="Sessions"
-            title="A great session experience out of the box."
-          >
+    <SplitSection
+      textSide="start"
+      text={
+        <>
+          <SectionHeading align="start" level={3} title="Never lose a user mid-task.">
             <p>
               Give your users smooth authentication without building all the session plumbing
               yourself.
             </p>
           </SectionHeading>
-          <ul className="flex flex-col gap-3">
-            {perks.map((perk) => (
-              <li key={perk} className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-brand">
-                  <CheckIcon aria-hidden="true" className="size-3" />
-                </span>
-                <span className="text-pretty">{perk}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-pretty text-muted-foreground">
+          <CheckList items={perks.map((perk) => ({ key: perk, content: perk }))} />
+          <p className="text-sm text-pretty text-default">
             When a session is about to expire, give users a chance to keep working. Try it on the
             window, or read about{" "}
             <ExternalLink href={docs("/features/auto-logout")}>auto logout</ExternalLink>.
           </p>
-        </Reveal>
-        <Reveal>
-          <AutoLogoutDemo />
-        </Reveal>
-      </div>
-    </section>
+        </>
+      }
+      visual={<AutoLogoutDemo />}
+    />
   );
 }

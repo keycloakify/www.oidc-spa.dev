@@ -29,7 +29,7 @@ export function CopyButton(props: { text: string; className?: string }) {
           .catch(() => {});
       }}
     >
-      {isCopied ? <CheckIcon className="text-green-500" /> : <CopyIcon />}
+      {isCopied ? <CheckIcon className="text-code-added-bar" /> : <CopyIcon />}
       <span className="sr-only">{isCopied ? "Copied" : "Copy to clipboard"}</span>
     </Button>
   );

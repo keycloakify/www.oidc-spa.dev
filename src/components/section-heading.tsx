@@ -1,15 +1,16 @@
-import { Eyebrow } from "#components/eyebrow";
 import { cn } from "#lib/utils";
 
-/** Eyebrow, title and lead paragraph shared by every section. */
+/** Title and lead paragraph shared by every section. */
 export function SectionHeading(props: {
-  eyebrow: string;
   title: React.ReactNode;
   children?: React.ReactNode;
   align?: "center" | "start";
+  /** 3 inside a pillar, whose intro holds the h2. */
+  level?: 2 | 3;
   className?: string;
 }) {
-  const { eyebrow, title, children, align = "center", className } = props;
+  const { title, children, align = "center", level = 2, className } = props;
+  const Heading = level === 2 ? "h2" : "h3";
 
   return (
     <div
@@ -19,10 +20,11 @@ export function SectionHeading(props: {
         className,
       )}
     >
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-5xl">{title}</h2>
+      <Heading className="text-title font-medium text-balance text-strong sm:text-title-lg">
+        {title}
+      </Heading>
       {children !== undefined && (
-        <div className="flex max-w-2xl flex-col gap-3 text-pretty text-muted-foreground sm:text-lg">
+        <div className="flex max-w-2xl flex-col gap-3 text-lead text-pretty text-default">
           {children}
         </div>
       )}

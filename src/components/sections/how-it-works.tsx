@@ -1,8 +1,9 @@
+import { SplitSection } from "#components/split-section";
 import { Popover } from "@base-ui/react/popover";
-import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { Badge } from "#components/ui/badge";
-import { sectionClassName } from "#lib/section";
+import { CheckList } from "#components/feature-list";
+import { chipClassName, cardClassName, popoverPopupClassName } from "#lib/styles";
 import { cn } from "#lib/utils";
 import { CheckIcon, MinusIcon } from "lucide-react";
 
@@ -28,7 +29,10 @@ const approaches: Approach[] = [
       { name: "Auth.js", href: "https://authjs.dev/" },
       { name: "nuxt-oidc-auth", href: "https://nuxtoidc.cloud/" },
       { name: "keycloak-connect", href: "https://www.npmjs.com/package/keycloak-connect" },
-      { name: "oidc-client-ts (with client secret)", href: "https://github.com/authts/oidc-client-ts" },
+      {
+        name: "oidc-client-ts (with client secret)",
+        href: "https://github.com/authts/oidc-client-ts",
+      },
     ],
     description:
       "A confidential client with a client secret. The backend holds the tokens, the browser gets a session cookie.",
@@ -81,11 +85,13 @@ const approaches: Approach[] = [
     advantages: [
       {
         label: "Lightweight infrastructure",
-        detail: "The frontend communicates directly with the IAM platform. No need of a backend session store.",
+        detail:
+          "The frontend communicates directly with the IAM platform. No need of a backend session store.",
       },
       {
         label: "Static hosting on a CDN",
-        detail: "The frontend can be served as static files through a CDN. Public pages and layout can be pre rendered at build time.",
+        detail:
+          "The frontend can be served as static files through a CDN. Public pages and layout can be pre rendered at build time.",
       },
       {
         label: "Calls OAuth APIs directly",
@@ -101,7 +107,8 @@ const approaches: Approach[] = [
       },
       {
         label: "Needs public client support",
-        detail: "Not every IAM platform check all the box to support public client securely. Example Clerk and WorkOS cannot in good conscience be recommended (yet) for this usecase.",
+        detail:
+          "Not every IAM platform check all the box to support public client securely. Example Clerk and WorkOS cannot in good conscience be recommended (yet) for this usecase.",
       },
       {
         label: "Tokens live in the browser",
@@ -119,23 +126,30 @@ const approaches: Approach[] = [
 
 export function HowItWorks() {
   return (
-    <section className={sectionClassName}>
-      <Reveal>
-        <SectionHeading eyebrow="How it works" title="Your frontend is the OpenID Connect client.">
+    <SplitSection
+      textSide="start"
+      text={
+        <SectionHeading align="start" title="Your frontend is the OpenID Connect client.">
           <p>
             With oidc-spa, your frontend gets tokens directly from your IAM platform and uses them
             to call your APIs. Here is how that compares to server-side OIDC, so you can pick what
             fits.
           </p>
         </SectionHeading>
-      </Reveal>
+      }
+      visual={<ApproachList />}
+    />
+  );
+}
 
-      <Reveal className="mx-auto mt-12 grid max-w-5xl gap-4 sm:mt-16 md:grid-cols-2">
-        {approaches.map((approach) => (
-          <ApproachCard key={approach.title} approach={approach} />
-        ))}
-      </Reveal>
-    </section>
+/** Server-side and browser-side OIDC, side by side. */
+export function ApproachList(props: { className?: string }) {
+  return (
+    <div className={cn("grid gap-2.5", props.className)}>
+      {approaches.map((approach) => (
+        <ApproachCard key={approach.title} approach={approach} />
+      ))}
+    </div>
   );
 }
 
@@ -143,11 +157,11 @@ function ApproachCard(props: { approach: Approach }) {
   const { title, badge, tools, description, advantages, tradeoffs, fit } = props.approach;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground">
-      <div className="flex flex-col gap-5 p-5 sm:p-6">
+    <article className={cn("flex flex-col overflow-hidden", cardClassName)}>
+      <div className="flex flex-col gap-5 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-medium">{title}</h3>
-          <Badge variant="outline">{badge}</Badge>
+          <h3 className="text-card-title font-medium">{title}</h3>
+          <Badge>{badge}</Badge>
         </div>
 
         <ul aria-label="Typical tools" className="flex flex-wrap gap-1.5">
@@ -157,12 +171,7 @@ function ApproachCard(props: { approach: Approach }) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(
-                  "flex rounded-md border px-2 py-1 font-mono text-xs transition-colors duration-200 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  isOidcSpa
-                    ? "border-brand/50 bg-primary/10 text-foreground hover:bg-primary/15"
-                    : "bg-background text-muted-foreground hover:text-foreground",
-                )}
+                className={chipClassName(isOidcSpa)}
               >
                 {name}
                 <span className="sr-only"> (opens in a new tab)</span>
@@ -171,7 +180,7 @@ function ApproachCard(props: { approach: Approach }) {
           ))}
         </ul>
 
-        <p className="text-sm text-pretty text-muted-foreground">{description}</p>
+        <p className="text-sm text-pretty text-default">{description}</p>
 
         <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           <PointList label="Advantages" points={advantages} isPositive />
@@ -179,8 +188,8 @@ function ApproachCard(props: { approach: Approach }) {
         </div>
       </div>
 
-      <p className="mt-auto border-t bg-muted/40 px-5 py-4 text-sm text-pretty sm:px-6">
-        <span className="text-muted-foreground">Good fit if </span>
+      <p className="mt-auto border-t px-5 py-4 text-sm text-pretty">
+        <span className="text-default">Good fit if </span>
         <Detail point={fit} />
       </p>
     </article>
@@ -190,27 +199,17 @@ function ApproachCard(props: { approach: Approach }) {
 function PointList(props: { label: string; points: Point[]; isPositive: boolean }) {
   const { label, points, isPositive } = props;
 
-  const Icon = isPositive ? CheckIcon : MinusIcon;
-
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        {label}
-      </span>
-      <ul className="flex flex-col gap-1.5">
-        {points.map((point) => (
-          <li key={point.label} className="flex items-start gap-2 text-sm">
-            <Icon
-              aria-hidden="true"
-              className={cn(
-                "mt-0.5 size-4 shrink-0",
-                isPositive ? "text-brand" : "text-muted-foreground",
-              )}
-            />
-            <Detail point={point} />
-          </li>
-        ))}
-      </ul>
+      <span className="text-xs font-medium text-subtle">{label}</span>
+      <CheckList
+        items={points.map((point) => ({
+          key: point.label,
+          content: <Detail point={point} />,
+          Icon: isPositive ? CheckIcon : MinusIcon,
+          isMuted: !isPositive,
+        }))}
+      />
     </div>
   );
 }
@@ -224,15 +223,13 @@ function Detail(props: { point: Point }) {
       <Popover.Trigger
         openOnHover
         delay={100}
-        className="cursor-help rounded-sm text-start text-pretty underline decoration-muted-foreground/40 decoration-dotted underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:decoration-foreground"
+        className="cursor-help rounded-sm text-start text-pretty underline decoration-subtle/50 decoration-dotted underline-offset-4 outline-none hover:decoration-strong focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:decoration-strong"
       >
         {label}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="top" sideOffset={6} collisionPadding={16} className="z-50">
-          <Popover.Popup className="w-72 max-w-[calc(100vw-2rem)] origin-(--transform-origin) rounded-lg border bg-popover px-3 py-2 text-xs text-pretty text-popover-foreground shadow-lg transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-            {detail}
-          </Popover.Popup>
+          <Popover.Popup className={popoverPopupClassName}>{detail}</Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>

@@ -26,7 +26,7 @@ export function ScrollToTop() {
             variant="outline"
             size="icon-lg"
             onClick={() => window.scrollTo({ top: 0 })}
-            className="rounded-full shadow-md"
+            className="shadow-raised"
           >
             <ArrowUpIcon />
             <span className="sr-only">Back to top</span>

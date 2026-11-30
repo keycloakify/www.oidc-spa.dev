@@ -1,8 +1,14 @@
+import { SplitSection } from "#components/split-section";
+import { cn } from "#lib/utils";
+import {
+  codeFrameClassName,
+  codeHeaderClassName,
+  codeLabelClassName,
+} from "#components/code-block";
 import { ExternalLink } from "#components/external-link";
-import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
+import { FeatureList } from "#components/feature-list";
 import { docs } from "#constants";
-import { sectionClassName } from "#lib/section";
 import { CookieIcon, HouseIcon, StethoscopeIcon, type LucideIcon } from "lucide-react";
 
 // Rendered by oidc-spa (src/core/diagnostic.ts) for a Keycloak client missing its redirect URI.
@@ -52,36 +58,24 @@ const points: { Icon: LucideIcon; title: string; description: React.ReactNode }[
 
 export function EasySetup() {
   return (
-    <section className={sectionClassName}>
-      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
-        <Reveal className="flex flex-col gap-8">
-          <SectionHeading align="start" eyebrow="Setup" title="Remarkably easy to set up." />
-          <ul className="flex flex-col gap-6">
-            {points.map(({ Icon, title, description }) => (
-              <li key={title} className="flex items-start gap-4">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-brand">
-                  <Icon aria-hidden="true" className="size-4" />
-                </span>
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium">{title}</span>
-                  <span className="text-sm text-pretty text-muted-foreground">{description}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-
-        <Reveal>
-          <div className="overflow-hidden rounded-xl border bg-card">
-            <div className="flex h-10 items-center gap-2 border-b bg-muted/40 px-4">
-              <span className="font-mono text-xs text-muted-foreground">Console</span>
-            </div>
-            <pre className="overflow-x-auto border-s-2 border-destructive/60 bg-destructive/5 px-4 py-4 font-mono text-xs leading-5 text-pretty whitespace-pre-wrap">
-              {DIAGNOSTIC_MESSAGE}
-            </pre>
+    <SplitSection
+      textSide="start"
+      text={
+        <>
+          <SectionHeading align="start" level={3} title="Remarkably easy to set up." />
+          <FeatureList items={points} />
+        </>
+      }
+      visual={
+        <div className={codeFrameClassName}>
+          <div className={cn(codeHeaderClassName, "flex h-10 items-center gap-2 px-4")}>
+            <span className={codeLabelClassName}>Console</span>
           </div>
-        </Reveal>
-      </div>
-    </section>
+          <pre className="overflow-x-auto bg-code-removed px-4 py-4 font-mono text-sm leading-5 text-pretty whitespace-pre-wrap shadow-[inset_2px_0_0_0] shadow-code-removed-bar">
+            {DIAGNOSTIC_MESSAGE}
+          </pre>
+        </div>
+      }
+    />
   );
 }

@@ -64,8 +64,14 @@ function RootComponent() {
             <MotionConfig reducedMotion="user">
               <TooltipProvider>
                 <div className="flex min-h-svh flex-col">
+                  <a
+                    href="#main"
+                    className="sr-only rounded-control bg-background px-3 py-2 text-sm font-medium shadow-border focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60]"
+                  >
+                    Skip to content
+                  </a>
                   <SiteHeader />
-                  <main className="flex-1">
+                  <main id="main" tabIndex={-1} className="flex-1 outline-none">
                     <Outlet />
                   </main>
                   <SiteFooter />
@@ -85,10 +91,10 @@ function NotFound() {
   return (
     <section className="wrapper">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-5 py-16 text-center sm:px-10 sm:py-24">
-        <h1 className="text-4xl font-medium tracking-tighter text-balance sm:text-6xl">
+        <h1 className="text-display font-medium text-balance text-strong sm:text-display-md lg:text-display-lg">
           Page not found
         </h1>
-        <Button size="lg" nativeButton={false} render={<Link to="/" />} className="mt-3 h-10 px-4">
+        <Button size="lg" nativeButton={false} render={<Link to="/" />} className="mt-3">
           Back to home
         </Button>
       </div>

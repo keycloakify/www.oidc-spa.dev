@@ -1,9 +1,8 @@
+import { SplitSection } from "#components/split-section";
 import { CodeBlock } from "#components/code-block";
 import { ExternalLink } from "#components/external-link";
-import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { docs } from "#constants";
-import { sectionClassName } from "#lib/section";
 
 const POLYFILL_DIFF = `-import Keycloak from "keycloak-js";
 +import { Keycloak } from "oidc-spa/keycloak-js";`;
@@ -26,41 +25,46 @@ const accountConsoleUrl = keycloakUtils.getAccountUrl({
 
 export function KeycloakSection() {
   return (
-    <section className={sectionClassName}>
-      <Reveal>
-        <SectionHeading eyebrow="Keycloak" title="Built with Keycloak users in mind.">
-          <p>
-            Already using <code className="font-mono text-foreground">keycloak-js</code>? Bring
-            oidc-spa&apos;s session handling and security features into your application without{" "}
-            <strong className="font-medium text-foreground">any</strong> migration work. We provide
-            a polyfill for it.
-          </p>
-        </SectionHeading>
-      </Reveal>
-
-      <div className="mx-auto mt-12 flex max-w-4xl flex-col gap-10 sm:mt-16">
-        <Reveal className="flex flex-col gap-3">
-          <CodeBlock code={POLYFILL_DIFF} fileName="src/keycloak.ts" isDiff />
-          <ExternalLink
-            href={docs("/resources/migrating-from-keycloak-js")}
-            className="self-start text-sm"
-          >
-            Migrating from keycloak-js
-          </ExternalLink>
-        </Reveal>
-
-        <Reveal className="flex flex-col gap-4">
-          <p className="text-pretty text-muted-foreground">
-            And when you are ready to actually migrate, oidc-spa exposes Keycloak-specific
-            utilities, available independently. Fetch user profiles, open the account console, or
-            direct users to registration with a small set of dedicated helpers.
-          </p>
-          <CodeBlock code={KEYCLOAK_UTILS} fileName="src/account.ts" />
-          <ExternalLink href={docs("/features/keycloak-utils")} className="self-start text-sm">
-            Learn more about the Keycloak utilities
-          </ExternalLink>
-        </Reveal>
-      </div>
-    </section>
+    <SplitSection
+      textSide="end"
+      text={
+        <>
+          <SectionHeading align="start" level={3} title="Built with Keycloak users in mind.">
+            <p>
+              Already using <code className="font-mono text-strong">keycloak-js</code>? Bring
+              oidc-spa&apos;s session handling and security features into your application without{" "}
+              <strong className="font-medium text-strong">any</strong> migration work. We provide a
+              polyfill for it.
+            </p>
+            <p>
+              And when you are ready to actually migrate, oidc-spa exposes Keycloak-specific
+              utilities, available independently. Fetch user profiles, open the account console, or
+              direct users to registration with a small set of dedicated helpers.
+            </p>
+          </SectionHeading>
+          <div className="flex flex-col gap-2">
+            <ExternalLink
+              href={docs("/resources/migrating-from-keycloak-js")}
+              className="self-start"
+            >
+              Migrating from keycloak-js
+            </ExternalLink>
+            <ExternalLink href={docs("/features/keycloak-utils")} className="self-start">
+              Learn more about the Keycloak utilities
+            </ExternalLink>
+          </div>
+        </>
+      }
+      visual={
+        <>
+          <div>
+            <CodeBlock code={POLYFILL_DIFF} fileName="src/keycloak.ts" isDiff />
+          </div>
+          <div>
+            <CodeBlock code={KEYCLOAK_UTILS} fileName="src/account.ts" />
+          </div>
+        </>
+      }
+    />
   );
 }

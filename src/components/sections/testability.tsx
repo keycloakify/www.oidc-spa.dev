@@ -1,11 +1,16 @@
-import { CodeLines } from "#components/code-block";
+import { SplitSection } from "#components/split-section";
+import { cn } from "#lib/utils";
+import {
+  CodeLines,
+  codeFrameClassName,
+  codeHeaderClassName,
+  codeLabelClassName,
+} from "#components/code-block";
 import { CopyButton } from "#components/copy-button";
 import { ExternalLink } from "#components/external-link";
-import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { Tabs, TabsList, TabsTrigger } from "#components/ui/tabs";
 import { docs } from "#constants";
-import { sectionClassName } from "#lib/section";
 import { useState } from "react";
 
 type Mode = "real" | "mock";
@@ -95,10 +100,11 @@ export function Testability() {
   const [mode, setMode] = useState<Mode>("mock");
 
   return (
-    <section className={sectionClassName}>
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-        <Reveal className="flex flex-col gap-6">
-          <SectionHeading align="start" eyebrow="Testing" title="Built with testability in mind.">
+    <SplitSection
+      textSide="start"
+      text={
+        <>
+          <SectionHeading align="start" level={3} title="Built with testability in mind.">
             <p>
               Develop and test your app without connecting to a live authentication server. Mock
               mode gives you realistic users and control over the initial login state, on both the
@@ -115,30 +121,32 @@ export function Testability() {
           >
             Learn more about mock modes
           </ExternalLink>
-        </Reveal>
-
-        <Reveal className="min-w-0">
-          <div className="overflow-hidden rounded-xl border bg-card text-card-foreground">
-            <div className="flex h-11 items-center justify-between gap-3 border-b bg-muted/40 ps-2 pe-1.5">
+        </>
+      }
+      visual={
+        <div>
+          <div className={codeFrameClassName}>
+            <div
+              className={cn(
+                codeHeaderClassName,
+                "flex h-11 items-center justify-between gap-3 ps-4 pe-1.5",
+              )}
+            >
               <Tabs value={mode} onValueChange={(value) => setMode(value as Mode)}>
                 <TabsList variant="line" aria-label="Authentication mode">
-                  <TabsTrigger value="real" className="px-2">
-                    Real
-                  </TabsTrigger>
-                  <TabsTrigger value="mock" className="px-2">
-                    Mock
-                  </TabsTrigger>
+                  <TabsTrigger value="real">Real</TabsTrigger>
+                  <TabsTrigger value="mock">Mock</TabsTrigger>
                 </TabsList>
               </Tabs>
               <span className="flex items-center gap-2">
-                <span className="font-mono text-xs text-muted-foreground">src/oidc.ts</span>
+                <span className={codeLabelClassName}>src/oidc.ts</span>
                 <CopyButton text={code} />
               </span>
             </div>
             <CodeLines code={code} isLineDimmed={(index) => lineModes[index] !== mode} />
           </div>
-        </Reveal>
-      </div>
-    </section>
+        </div>
+      }
+    />
   );
 }

@@ -1,3 +1,4 @@
+import { DitherField } from "#components/dither-field";
 import { DiscordIcon, GithubIcon, NpmIcon } from "#components/brand-icons";
 import {
   DISCORD_URL,
@@ -59,16 +60,15 @@ const socials = [
   { label: "npm", href: NPM_PACKAGE_URL, Icon: NpmIcon },
 ];
 
-const titleClassName =
-  "font-mono text-xs leading-none font-medium tracking-widest text-muted-foreground uppercase";
+const titleClassName = "text-xs leading-none font-medium text-subtle";
 
 const linkClassName =
-  "text-sm text-muted-foreground transition-colors duration-200 ease-out hover:text-foreground";
+  "text-sm text-default transition-colors duration-150 ease-out hover:text-strong";
 
 export function SiteFooter() {
   return (
-    <footer>
-      <div className="wrapper grid grid-cols-2 gap-x-6 gap-y-10 border-t px-5 py-12 sm:px-10 sm:py-16 md:grid-cols-3 md:tick-left md:tick-right lg:grid-cols-[repeat(5,auto)] lg:justify-between lg:gap-x-16 lg:px-16">
+    <footer className="border-t">
+      <div className="wrapper grid grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 sm:px-10 sm:py-16 md:grid-cols-3 lg:grid-cols-[repeat(5,auto)] lg:justify-between lg:gap-x-16">
         {columns.map(({ title, links }) => (
           <nav key={title} aria-label={title} className="flex flex-col gap-4">
             <span className={titleClassName}>{title}</span>
@@ -100,13 +100,17 @@ export function SiteFooter() {
                   rel="noopener noreferrer"
                   className={`flex items-center gap-2 ${linkClassName}`}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-3.5" />
                   {label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
+      </div>
+      {/* The hero's dithered clouds again, rising from the bottom edge of the page. */}
+      <div aria-hidden="true" className="relative h-32 overflow-hidden sm:h-40">
+        <DitherField className="absolute inset-0 size-full text-brand opacity-40 [mask-image:linear-gradient(to_top,black,transparent)] dark:opacity-35" />
       </div>
     </footer>
   );

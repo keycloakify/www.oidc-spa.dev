@@ -54,7 +54,7 @@ export function ProviderLogo(props: { provider: Provider; className?: string }) 
   const { viewBox, paths } = LOGOS[provider];
 
   return (
-    <svg viewBox={viewBox} aria-hidden="true" className={cn("size-4 shrink-0", className)}>
+    <svg viewBox={viewBox} aria-hidden="true" className={cn("size-3.5 shrink-0", className)}>
       {paths.map(({ d, fill }) => (
         <path key={d} d={d} fill={fill} />
       ))}

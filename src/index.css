@@ -1,20 +1,84 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", "Geist", sans-serif;
+  /* SF Pro on Apple platforms, the closest system UI font elsewhere. */
+  --font-sans:
+    "SF Pro Text", "SF Pro", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+  /* Type scale: 12, 13 (base), 14, 16, 18 and 24px. Nothing bigger. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.875rem;
+  /* Display sizes, after blueprint.page: tight leading and negative tracking that
+     grow with the size. Only for the page and section titles. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.045em;
+  --text-display-md: 3.5rem;
+  --text-display-md--line-height: 0.98;
+  --text-display-md--letter-spacing: -0.045em;
+  --text-display-lg: 4.75rem;
+  --text-display-lg--line-height: 0.98;
+  --text-display-lg--letter-spacing: -0.045em;
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.035em;
+  --text-title-lg: 2.75rem;
+  --text-title-lg--line-height: 1.05;
+  --text-title-lg--letter-spacing: -0.035em;
+  /* Lead paragraphs under titles and card titles. */
+  --text-lead: 1rem;
+  --text-lead--line-height: 1.6;
+  --text-lead-lg: 1.125rem;
+  --text-lead-lg--line-height: 1.55;
+  --text-card-title: 0.9375rem;
+  --text-card-title--line-height: 1.4;
+  --text-card-title--letter-spacing: -0.01em;
+  --tracking-normal: -0.15px;
+  /* Text hierarchy: strong (titles), default (body), subtle (labels, meta). */
+  --color-strong: var(--foreground);
+  --color-default: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-selected: var(--selected);
+  /* Shadows (after blueprint.page): a 1px ring for edges, the same ring plus a
+     soft drop that starts below the element for anything that floats. */
+  --shadow-border: var(--surface-shadow);
+  --shadow-border-hover: var(--surface-shadow-hover);
+  --shadow-raised: var(--raised-shadow);
+  --shadow-menu: var(--menu-shadow);
+  --color-code: var(--code-bg);
+  --color-code-header: var(--code-header-bg);
+  --color-code-border: var(--code-border);
+  --color-code-foreground: var(--code-foreground);
+  --color-code-label: var(--code-label);
+  --color-code-line-number: var(--code-line-number);
+  --color-code-added: var(--code-added);
+  --color-code-added-bar: var(--code-added-bar);
+  --color-code-removed: var(--code-removed);
+  --color-code-removed-bar: var(--code-removed-bar);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-highlight: var(--highlight);
   --color-brand: var(--brand);
+  --color-brand-vivid: var(--brand-vivid);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -24,86 +88,156 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Radii (after blueprint.page): the bigger the element, the rounder, and a
+     nested element's radius is its parent's minus the padding between them.
+     Pills only for badges and dots. */
+  --radius-chip: 6px; /* inline code, menu items, tabs */
+  --radius-control: 8px; /* buttons up to 32px, chips, links, tooltips */
+  --radius-button: 10px; /* 36px buttons and toggles, rows inside a card */
+  --radius-menu: 12px; /* menus and popovers */
+  --radius-panel: 14px; /* notices and other inline panels */
+  --radius-card: 16px; /* cards and code frames */
+  --radius-window: 20px; /* demo windows */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.25);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.25);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.25);
-  --primary: oklch(0.558 0.288 302.321);
-  --primary-foreground: oklch(0.977 0.014 308.299);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.97 0.001 106.424);
-  --muted-foreground: oklch(0.553 0.013 58.071);
-  --accent: oklch(0.97 0.001 106.424);
-  --accent-foreground: oklch(0.216 0.006 56.043);
+  --background: #ffffff;
+  --foreground: #292929;
+  --card: #ffffff;
+  --card-foreground: #292929;
+  --popover: #ffffff;
+  --popover-foreground: #292929;
+  /* Accent: Blueprint's blue (blueprint.page). White on it is 6:1. */
+  --primary: #104bff;
+  --primary-hover: #0a3ee0;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #292929;
+  --muted: #f5f5f5;
+  --muted-foreground: #5d5d5d;
+  /* #7f7f7f in the spec, darkened to pass WCAG AA (4.5:1) on white at 12px. */
+  --subtle: #737373;
+  --selected: #f5f5f5;
+  --accent: #f5f5f5;
+  --accent-foreground: #292929;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.923 0.003 48.717);
-  --input: oklch(0.923 0.003 48.717);
-  --ring: oklch(0.709 0.01 56.259);
-  /* Primary hue, tuned to stay readable as text on the page background. */
-  --brand: oklch(0.558 0.288 302.321);
+  /* One hairline for every edge: cards, code frames, buttons, dividers. */
+  --border: #ebebeb;
+  /* The same edge, hovered. */
+  --border-strong: #d4d4d4;
+  --input: #e5e5e5;
+  --ring: #9e9e9e;
+  /* Outline buttons and toggles draw their edge as a hairline ring: one device
+     pixel on high-density screens (see --hairline below), in the stronger
+     border color so it stays as visible as a 1px border. */
+  --hairline: 1px;
+  --surface-shadow: 0 0 0 var(--hairline) var(--border-strong);
+  --surface-shadow-hover: 0 0 0 var(--hairline) var(--ring);
+  /* Demo windows and floating buttons: ring plus a long drop pulled in under them. */
+  --raised-shadow: 0 0 0 1px var(--border), 0 14px 34px -16px rgb(0 0 0 / 0.15);
+  /* Menus and popovers: ring plus a wider, softer drop. */
+  --menu-shadow: 0 0 0 1px var(--border), 0 12px 32px rgb(0 0 0 / 0.1);
+  /* Accent as text: 6:1 on white. */
+  --brand: #104bff;
+  /* Decoration only (no text on or in it). */
+  --brand-vivid: #104bff;
   --highlight: oklch(0.62 0.14 80);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   /* Code highlighting (sugar-high) */
-  --sh-class: oklch(0.5 0.17 250);
-  --sh-identifier: oklch(0.3 0.01 285);
-  --sh-sign: oklch(0.55 0.01 285);
-  --sh-property: oklch(0.5 0.15 250);
-  --sh-entity: oklch(0.5 0.2 302);
-  --sh-jsxliterals: oklch(0.45 0.01 285);
-  --sh-string: oklch(0.52 0.14 150);
-  --sh-keyword: oklch(0.52 0.24 340);
-  --sh-comment: oklch(0.62 0.01 285);
+  /* Code blocks, after Vercel's Geist code block (light theme). */
+  --code-bg: #ffffff;
+  --code-header-bg: #fafafa;
+  --code-border: var(--border);
+  --code-foreground: #171717;
+  --code-label: #4d4d4d;
+  --code-line-number: #a8a8a8;
+  --code-added: oklch(0.946 0.0674 144.23);
+  --code-added-bar: oklch(0.5175 0.1453 147.65);
+  --code-removed: oklch(0.9433 0.0369 15.0115);
+  --code-removed-bar: oklch(0.5499 0.232 25.29);
+  /* Syntax colors (sugar-high), mapped onto Geist's: keywords pink, strings and
+     JSX tags green, functions, components and attributes purple, comments gray. */
+  --sh-keyword: oklch(0.535 0.2058 2.84);
+  --sh-string: oklch(0.5175 0.1453 147.65);
+  --sh-entity: oklch(0.5175 0.1453 147.65);
+  --sh-class: oklch(0.4718 0.2579 304);
+  --sh-property: oklch(0.4718 0.2579 304);
+  --sh-comment: #4d4d4d;
+  --sh-identifier: #171717;
+  --sh-sign: #171717;
+  --sh-jsxliterals: #171717;
+}
+
+/* Half a CSS pixel is one device pixel on 2x screens: a true hairline. */
+@media (min-resolution: 2dppx) {
+  :root {
+    --hairline: 0.5px;
+  }
 }
 
 .dark {
-  --background: oklch(0.147 0.004 49.25);
-  --foreground: oklch(0.985 0.001 106.423);
-  --card: oklch(0.216 0.006 56.043);
-  --card-foreground: oklch(0.985 0.001 106.423);
-  --popover: oklch(0.216 0.006 56.043);
-  --popover-foreground: oklch(0.985 0.001 106.423);
-  --primary: oklch(0.496 0.265 301.924);
-  --primary-foreground: oklch(0.977 0.014 308.299);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.268 0.007 34.298);
-  --muted-foreground: oklch(0.709 0.01 56.259);
-  --accent: oklch(0.268 0.007 34.298);
-  --accent-foreground: oklch(0.985 0.001 106.423);
+  --background: #0f0f0f;
+  --foreground: #ededed;
+  --card: #161616;
+  --card-foreground: #ededed;
+  --popover: #161616;
+  --popover-foreground: #ededed;
+  --primary: #104bff;
+  --primary-hover: #0a3ee0;
+  --primary-foreground: #ffffff;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #ededed;
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a3a3;
+  --subtle: #7f7f7f;
+  --selected: #1f1f1f;
+  --accent: #1f1f1f;
+  --accent-foreground: #ededed;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.553 0.013 58.071);
-  --brand: oklch(0.714 0.203 305.504);
+  --border: #2e2e2e;
+  --border-strong: #454545;
+  --input: #2e2e2e;
+  --ring: #5d5d5d;
+  --raised-shadow: 0 0 0 1px var(--border), 0 14px 34px -16px rgb(0 0 0 / 0.6);
+  --menu-shadow: 0 0 0 1px var(--border-strong), 0 12px 32px rgb(0 0 0 / 0.5);
+  /* Blueprint's lighter blue (#4976ff), so accent text stays above 4.5:1 on dark
+     surfaces (4.85:1 on the page, 4.54:1 on panels). */
+  --brand: #4976ff;
+  --brand-vivid: #104bff;
   --highlight: oklch(0.8 0.14 88);
-  --sh-class: oklch(0.8 0.12 230);
-  --sh-identifier: oklch(0.9 0.01 285);
-  --sh-sign: oklch(0.65 0.01 285);
-  --sh-property: oklch(0.8 0.1 230);
-  --sh-entity: oklch(0.78 0.15 305);
-  --sh-jsxliterals: oklch(0.85 0.01 285);
-  --sh-string: oklch(0.8 0.14 150);
-  --sh-keyword: oklch(0.75 0.17 340);
-  --sh-comment: oklch(0.58 0.01 285);
+  --code-bg: #0a0a0a;
+  --code-header-bg: #000000;
+  --code-border: var(--border);
+  --code-foreground: #ededed;
+  --code-label: #a1a1a1;
+  --code-line-number: #878787;
+  --code-added: oklch(0.2984 0.096 149.25);
+  --code-added-bar: oklch(0.731 0.2158 148.29);
+  --code-removed: oklch(0.3147 0.1105 20.96);
+  --code-removed-bar: oklch(0.6996 0.2136 22.03);
+  --sh-keyword: oklch(0.6936 0.2223 3.91);
+  --sh-string: oklch(0.731 0.2158 148.29);
+  --sh-entity: oklch(0.731 0.2158 148.29);
+  --sh-class: oklch(0.6987 0.2037 309.51);
+  --sh-property: oklch(0.6987 0.2037 309.51);
+  --sh-comment: #a1a1a1;
+  --sh-identifier: #ededed;
+  --sh-sign: #ededed;
+  --sh-jsxliterals: #ededed;
 }
 
 @layer base {
@@ -112,48 +246,45 @@
   }
   html {
     @apply scroll-smooth font-sans;
+    /* Anchored sections land below the sticky header. */
+    scroll-padding-block-start: 5rem;
   }
   body {
-    @apply overflow-x-clip bg-background text-foreground antialiased;
+    @apply overflow-x-clip bg-background text-sm tracking-normal text-foreground antialiased;
+  }
+  /* Thin 1px strokes whatever the icon size (Nucleo-like line icons). */
+  svg.lucide {
+    stroke-width: 1px;
+  }
+  svg.lucide * {
+    vector-effect: non-scaling-stroke;
   }
 }
 
-/* Page column: every section sits in the same bordered frame. */
+/* Page column: centers the content, no frame around it. */
 @utility wrapper {
   position: relative;
   margin-inline: auto;
   max-width: 90rem;
-
-  @media (width >= 48rem) {
-    max-width: min(90rem, calc(100vw - 2rem));
-    border-inline-width: 1px;
-  }
 }
 
-/* Small marks where a section's top border meets the frame. */
-@utility tick-left {
-  &::before {
-    content: "";
-    position: absolute;
-    top: -3px;
-    left: -3px;
-    width: 5px;
-    height: 5px;
-    background-color: var(--color-muted-foreground);
-    opacity: 0.5;
-  }
-}
+/* Grows the clickable area to 40px (44px on touch) without changing the layout. */
+@utility hit-area {
+  position: relative;
 
-@utility tick-right {
   &::after {
     content: "";
     position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 5px;
-    height: 5px;
-    background-color: var(--color-muted-foreground);
-    opacity: 0.5;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.5rem);
+    height: max(100%, 2.5rem);
+    translate: -50% -50%;
+
+    @media (pointer: coarse) {
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+    }
   }
 }
 
