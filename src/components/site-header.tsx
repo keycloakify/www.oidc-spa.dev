@@ -11,18 +11,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#components/ui/dropdown-menu";
-import { DISCORD_URL, DOCUMENTATION_URL, EXAMPLES_URL, NPM_PACKAGE_URL } from "#constants";
+import { DISCORD_URL, DOCUMENTATION_URL, NPM_PACKAGE_URL } from "#constants";
 import { cn } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRightIcon, MenuIcon } from "lucide-react";
 
-const links = [
-  { label: "Docs", href: DOCUMENTATION_URL },
-  { label: "Examples", href: EXAMPLES_URL },
-];
-
 const navLinkClassName =
-  "rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted/60 hover:text-foreground";
+  "rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted/60 hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground";
 
 /** Marks a link that leaves the site and opens in a new tab. */
 function ExternalMark(props: { className?: string }) {
@@ -54,18 +49,18 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <nav className="hidden items-center gap-1 md:flex">
-            {links.map(({ label, href }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(navLinkClassName, "flex items-center gap-1")}
-              >
-                {label}
-                <ExternalMark />
-              </a>
-            ))}
+            <a
+              href={DOCUMENTATION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(navLinkClassName, "flex items-center gap-1")}
+            >
+              Docs
+              <ExternalMark />
+            </a>
+            <Link to="/examples" activeOptions={{ exact: true }} className={navLinkClassName}>
+              Examples
+            </Link>
             <span aria-hidden="true" className="mx-2 h-4 w-px bg-border" />
           </nav>
           <NpmDownloads className="max-sm:hidden" />
@@ -90,15 +85,18 @@ export function SiteHeader() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
-                {links.map(({ label, href }) => (
-                  <DropdownMenuItem
-                    key={label}
-                    render={<a href={href} target="_blank" rel="noopener noreferrer" />}
-                  >
-                    {label}
-                    <ExternalMark className="ms-auto" />
-                  </DropdownMenuItem>
-                ))}
+                <DropdownMenuItem
+                  render={<a href={DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer" />}
+                >
+                  Docs
+                  <ExternalMark className="ms-auto" />
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  render={<Link to="/examples" activeOptions={{ exact: true }} />}
+                  className="aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"
+                >
+                  Examples
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   className="sm:hidden"
                   render={<a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" />}
