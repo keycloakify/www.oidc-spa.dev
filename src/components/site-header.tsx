@@ -58,7 +58,7 @@ export function SiteHeader() {
               Docs
               <ExternalMark />
             </a>
-            <Link to="/examples" activeOptions={{ exact: true }} className={navLinkClassName}>
+            <Link to="/examples" className={navLinkClassName}>
               Examples
             </Link>
             <span aria-hidden="true" className="mx-2 h-4 w-px bg-border" />
@@ -92,7 +92,7 @@ export function SiteHeader() {
                   <ExternalMark className="ms-auto" />
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  render={<Link to="/examples" activeOptions={{ exact: true }} />}
+                  render={<Link to="/examples" />}
                   className="aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"
                 >
                   Examples

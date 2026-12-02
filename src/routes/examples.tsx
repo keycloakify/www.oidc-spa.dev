@@ -1,128 +1,197 @@
 import { Eyebrow } from "#components/eyebrow";
+import { GithubIcon } from "#components/brand-icons";
 import { TechLogo } from "#components/tech-logos";
 import { Button } from "#components/ui/button";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "#components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#components/ui/tabs";
 import { EXAMPLES_URL } from "#constants";
+import { EXAMPLES, getExampleUrl, type Example } from "#lib/examples";
+import { getIframeLoginMessage, isExampleUrl } from "#lib/iframe-login";
 import { seo } from "#lib/seo";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { CodeIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { getIframeSrc, getOidc, handleIframeMessage, iframeMessageOrigin } from "../oidc";
 
 export const Route = createFileRoute("/examples")({
   head: () => ({
     meta: seo({
       title: "Examples | oidc-spa",
-      description:
-        "Explore oidc-spa examples for React, Vue, Angular, Next.js, TanStack Start, and more.",
+      description: "Try oidc-spa live with React, Vue, Angular, Next.js, TanStack Start, and more.",
       path: "/examples",
     }),
   }),
-  component: Examples,
+  component: Outlet,
 });
 
-const examples = [
-  {
-    title: "React + TanStack Router",
-    logo: "Vite + React",
-    folder: "tanstack-router",
-    description: "A Vite + React app with TanStack Router.",
-  },
-  {
-    title: "React + React Router",
-    logo: "React Router Framework",
-    folder: "react-router-data",
-    description: "A Vite + React app using React Router in Data Mode.",
-  },
-  {
-    title: "Vue",
-    logo: "Vite + Vue",
-    folder: "vue",
-    description: "Get started with oidc-spa in a Vite + Vue app.",
-  },
-  {
-    title: "Angular",
-    logo: "Angular",
-    folder: "angular",
-    description: "Get started with oidc-spa in an Angular app.",
-  },
-  {
-    title: "TanStack Start",
-    logo: "TanStack Start",
-    folder: "tanstack-start",
-    description: "A full-stack React app with TanStack Start.",
-    demo: "https://tanstack-start.oidc-spa.dev/",
-  },
-  {
-    title: "Next.js",
-    logo: "Next.js",
-    folder: "next",
-    description: "Get started with oidc-spa in a Next.js app.",
-    demo: "https://next.oidc-spa.dev/",
-  },
-  {
-    title: "Nuxt",
-    logo: "Nuxt",
-    folder: "nuxt",
-    description: "A Nuxt app configured for client-side rendering.",
-  },
-  {
-    title: "React Router Framework",
-    logo: "React Router Framework",
-    folder: "react-router-framework",
-    description: "Use oidc-spa with React Router in Framework Mode.",
-  },
-  {
-    title: "Framework agnostic",
-    logo: "Vite + Other UI Framework",
-    folder: "framework-agnostic",
-    description: "Use oidc-spa directly, with no UI framework required.",
-  },
-];
+export function Examples({ example }: { example: Example }) {
+  const activeTabRef = useRef<HTMLElement>(null);
 
-function Examples() {
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [example.slug]);
+
   return (
-    <section className="wrapper px-5 py-14 sm:px-10 sm:py-24 md:tick-left md:tick-right">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+    <section className="wrapper px-5 py-10 sm:px-10 sm:py-14 md:tick-left md:tick-right">
+      <div className="flex flex-col gap-4">
         <Eyebrow>Build with oidc-spa</Eyebrow>
-        <h1 className="text-4xl font-medium tracking-tight sm:text-6xl">Examples</h1>
+        <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">Examples</h1>
         <p className="max-w-2xl text-pretty text-muted-foreground sm:text-lg">
-          Find a starting point for your stack. Explore the source code, run an example locally, or
-          try a live demo.
+          Pick your stack and try the app. Each example includes sign-in, protected pages, and
+          authenticated API requests.
         </p>
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-6xl gap-5 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3">
-        {examples.map(({ title, logo, folder, description, demo }) => (
-          <Card key={folder}>
-            <CardHeader>
-              <CardTitle>
-                <h2 className="flex items-center gap-2">
-                  <TechLogo name={logo} />
-                  {title}
-                </h2>
-              </CardTitle>
-              <CardDescription>{description}</CardDescription>
-            </CardHeader>
-            <CardFooter className="mt-auto flex-wrap gap-2">
-              <Button
-                variant="outline"
+      <Tabs value={example.slug} className="mt-8 gap-5">
+        <div className="overflow-x-auto pb-2">
+          <TabsList
+            aria-label="Example framework"
+            variant="line"
+            className="min-w-full justify-start"
+          >
+            {EXAMPLES.map(({ slug, title, logo }) => (
+              <TabsTrigger
+                key={slug}
+                ref={
+                  slug === example.slug
+                    ? (element) => {
+                        activeTabRef.current = element;
+                      }
+                    : undefined
+                }
+                value={slug}
                 nativeButton={false}
                 render={
-                  <a href={`${EXAMPLES_URL}/${folder}`} target="_blank" rel="noopener noreferrer" />
+                  <Link
+                    to="/examples/$example"
+                    params={{ example: slug }}
+                    resetScroll={false}
+                    preload={false}
+                  />
                 }
               >
-                Source code<span className="sr-only"> for {title} (opens in a new tab)</span>
-              </Button>
-              {demo && (
+                {logo === undefined ? <CodeIcon aria-hidden="true" /> : <TechLogo name={logo} />}
+                {title}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+
+        <TabsContent value={example.slug}>
+          <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b px-4 py-3 sm:px-5">
+              <div className="flex min-w-0 flex-col gap-1">
+                <h2 className="font-medium">{example.title}</h2>
+                <p className="text-sm text-muted-foreground">{example.description}</p>
+              </div>
+              <div className="flex items-center gap-2">
                 <Button
+                  variant="outline"
                   nativeButton={false}
-                  render={<a href={demo} target="_blank" rel="noopener noreferrer" />}
+                  render={
+                    <a
+                      href={`${EXAMPLES_URL}/${example.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  }
                 >
-                  Live demo<span className="sr-only"> for {title} (opens in a new tab)</span>
+                  <GithubIcon data-icon="inline-start" />
+                  Source code<span className="sr-only"> (opens in a new tab)</span>
                 </Button>
-              )}
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={
+                    <a href={getExampleUrl(example)} target="_blank" rel="noopener noreferrer" />
+                  }
+                >
+                  Open app<span className="sr-only"> (opens in a new tab)</span>
+                </Button>
+              </div>
+            </div>
+            <ExampleFrame key={example.slug} example={example} />
+          </div>
+        </TabsContent>
+      </Tabs>
     </section>
+  );
+}
+
+function ExampleFrame({ example }: { example: Example }) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const initialSrc = useRef<Promise<string> | null>(null);
+  const [src, setSrc] = useState<string>();
+  const [error, setError] = useState<string>();
+  const deploymentUrl = getExampleUrl(example);
+
+  useEffect(() => {
+    let active = true;
+    let handlingMessage = false;
+
+    function onMessage(event: MessageEvent<unknown>) {
+      if (handlingMessage) return;
+      const frameMessageData = getIframeLoginMessage(event, {
+        iframeWindow: iframeRef.current?.contentWindow,
+        loginOrigin: iframeMessageOrigin,
+        deploymentUrl,
+      });
+      if (frameMessageData === undefined) return;
+
+      handlingMessage = true;
+      setError(undefined);
+      void handleIframeMessage({ frameMessageData }).catch(() => {
+        handlingMessage = false;
+        if (active) setError("Unable to start sign-in. Please try again.");
+      });
+    }
+
+    window.addEventListener("message", onMessage);
+
+    // Reuse the promise when Strict Mode replays this effect: getIframeSrc consumes sessionStorage.
+    initialSrc.current ??= (async () => {
+      const restoredSrc = getIframeSrc();
+      if (restoredSrc !== undefined && isExampleUrl(restoredSrc, deploymentUrl)) {
+        // Finish the parent's OIDC callback before the embedded app resumes silent sign-in.
+        await getOidc();
+        return restoredSrc;
+      }
+      return deploymentUrl;
+    })();
+
+    void initialSrc.current.then(
+      (iframeSrc) => {
+        if (active) setSrc(iframeSrc);
+      },
+      () => {
+        if (active) setError("Unable to restore sign-in. Reload the page to try again.");
+      },
+    );
+
+    return () => {
+      active = false;
+      window.removeEventListener("message", onMessage);
+    };
+  }, [deploymentUrl]);
+
+  return (
+    <>
+      {error && (
+        <p role="alert" className="px-4 py-3 text-sm text-destructive sm:px-5">
+          {error}
+        </p>
+      )}
+      {src === undefined ? (
+        <div role="status" className="flex h-[75svh] min-h-160 items-center justify-center">
+          <p className="text-sm text-muted-foreground">Preparing the example…</p>
+        </div>
+      ) : (
+        <iframe
+          ref={iframeRef}
+          src={src}
+          title={`${example.title} live example`}
+          className="block h-[75svh] min-h-160 w-full border-0"
+        />
+      )}
+    </>
   );
 }

@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExamplesRouteImport } from './routes/examples'
+import { Route as ExamplesIndexRouteImport } from './routes/examples.index'
+import { Route as ExamplesExampleRouteImport } from './routes/examples.$example'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,46 @@ const ExamplesRoute = ExamplesRouteImport.update({
   path: '/examples',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExamplesIndexRoute = ExamplesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ExamplesRoute,
+} as any)
+const ExamplesExampleRoute = ExamplesExampleRouteImport.update({
+  id: '/$example',
+  path: '/$example',
+  getParentRoute: () => ExamplesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/examples': typeof ExamplesRoute
+  '/examples': typeof ExamplesRouteWithChildren
+  '/examples/$example': typeof ExamplesExampleRoute
+  '/examples/': typeof ExamplesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/examples': typeof ExamplesRoute
+  '/examples/$example': typeof ExamplesExampleRoute
+  '/examples': typeof ExamplesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/examples': typeof ExamplesRoute
+  '/examples': typeof ExamplesRouteWithChildren
+  '/examples/$example': typeof ExamplesExampleRoute
+  '/examples/': typeof ExamplesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/examples'
+  fullPaths: '/' | '/examples' | '/examples/$example' | '/examples/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/examples'
-  id: '__root__' | '/' | '/examples'
+  to: '/' | '/examples/$example' | '/examples'
+  id: '__root__' | '/' | '/examples' | '/examples/$example' | '/examples/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ExamplesRoute: typeof ExamplesRoute
+  ExamplesRoute: typeof ExamplesRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +82,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/examples/': {
+      id: '/examples/'
+      path: '/'
+      fullPath: '/examples/'
+      preLoaderRoute: typeof ExamplesIndexRouteImport
+      parentRoute: typeof ExamplesRoute
+    }
+    '/examples/$example': {
+      id: '/examples/$example'
+      path: '/$example'
+      fullPath: '/examples/$example'
+      preLoaderRoute: typeof ExamplesExampleRouteImport
+      parentRoute: typeof ExamplesRoute
+    }
   }
 }
 
+interface ExamplesRouteChildren {
+  ExamplesExampleRoute: typeof ExamplesExampleRoute
+  ExamplesIndexRoute: typeof ExamplesIndexRoute
+}
+
+const ExamplesRouteChildren: ExamplesRouteChildren = {
+  ExamplesExampleRoute: ExamplesExampleRoute,
+  ExamplesIndexRoute: ExamplesIndexRoute,
+}
+
+const ExamplesRouteWithChildren = ExamplesRoute._addFileChildren(
+  ExamplesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ExamplesRoute: ExamplesRoute,
+  ExamplesRoute: ExamplesRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
