@@ -10,7 +10,7 @@ import { seo } from "#lib/seo";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { CodeIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { getIframeSrc, getOidc, handleIframeMessage, iframeMessageOrigin } from "../oidc";
+import { getIframeSrc, handleIframeMessage, iframeMessageOrigin } from "../oidc";
 
 export const Route = createFileRoute("/examples")({
   head: () => ({
@@ -149,10 +149,8 @@ function ExampleFrame({ example }: { example: Example }) {
 
     // Reuse the promise when Strict Mode replays this effect: getIframeSrc consumes sessionStorage.
     initialSrc.current ??= (async () => {
-      const restoredSrc = getIframeSrc();
+      const restoredSrc = await getIframeSrc();
       if (restoredSrc !== undefined && isExampleUrl(restoredSrc, deploymentUrl)) {
-        // Finish the parent's OIDC callback before the embedded app resumes silent sign-in.
-        await getOidc();
         return restoredSrc;
       }
       return deploymentUrl;

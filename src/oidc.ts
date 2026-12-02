@@ -5,12 +5,16 @@ const issuerUri = "https://phasetwo.oidc-spa.dev/realms/demo-realm";
 
 export const iframeMessageOrigin = new URL(issuerUri).origin;
 
-export const { getOidc } = oidcSpa
+
+const { getOidc } = oidcSpa
   .withUser(() => null)
   .withRuntimeConfigs({
     mode: "real",
     issuerUri,
     clientId: "www.oidc-spa.dev",
+    debugLogs: true,
+    idleSessionLifetimeInSeconds: 3600,
+    sessionRestorationMethod: "iframe"
   })
   .createUtils();
 
@@ -21,6 +25,9 @@ export async function handleIframeMessage(params: {
     idp_hint: string;
   };
 }): Promise<never> {
+
+  alert("handle iframe message");
+
   const returnToUrl = window.location.href;
   const oidc = await getOidc();
 
@@ -39,11 +46,13 @@ export async function handleIframeMessage(params: {
   };
 
   if (oidc.isUserLoggedIn) {
+    alert("start authorization");
     await oidc.startAuthorization({
       authorizationParams,
       returnToUrl,
     });
   } else {
+    alert("login");
     await oidc.login({
       doesCurrentHrefEnforceLogin: false,
       authorizationParams,
@@ -54,10 +63,12 @@ export async function handleIframeMessage(params: {
   assert(false);
 }
 
-export function getIframeSrc() {
+export async function getIframeSrc() {
   const url = sessionStorage.getItem("iframe-src");
   if (url !== null) {
     sessionStorage.removeItem("iframe-src");
+    // Complete the flow
+    await getOidc();
   }
   return url ?? undefined;
 }
