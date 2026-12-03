@@ -2,9 +2,33 @@ import { oidcSpa } from "oidc-spa/client";
 import { assert } from "tsafe";
 
 const issuerUri = "https://phasetwo.oidc-spa.dev/realms/demo-realm";
+const clientId = "www.oidc-spa.dev";
+
+if (typeof window !== "undefined") {
+  const getIsFeatureEnabled = (params: {
+    feature: "auto logout" | "proactive token renewal";
+    issuerUri: string;
+    clientId: string;
+  }): boolean => {
+    if (params.issuerUri !== issuerUri || params.clientId !== clientId) {
+      return true;
+    }
+
+    switch (params.feature) {
+      case "auto logout":
+      case "proactive token renewal":
+        return false;
+      default:
+        return true;
+    }
+  };
+
+  Object.assign(window, {
+    "__oidc-spa_getIsFeatureEnabled": getIsFeatureEnabled,
+  });
+}
 
 export const iframeMessageOrigin = new URL(issuerUri).origin;
-
 
 const { getOidc } = oidcSpa
   .withUser(() => null)
@@ -13,8 +37,7 @@ const { getOidc } = oidcSpa
     issuerUri,
     clientId: "www.oidc-spa.dev",
     debugLogs: true,
-    idleSessionLifetimeInSeconds: 3600,
-    sessionRestorationMethod: "iframe"
+    sessionRestorationMethod: "iframe",
   })
   .createUtils();
 
@@ -25,9 +48,6 @@ export async function handleIframeMessage(params: {
     idp_hint: string;
   };
 }): Promise<never> {
-
-  alert("handle iframe message");
-
   const returnToUrl = window.location.href;
   const oidc = await getOidc();
 
@@ -46,13 +66,11 @@ export async function handleIframeMessage(params: {
   };
 
   if (oidc.isUserLoggedIn) {
-    alert("start authorization");
     await oidc.startAuthorization({
       authorizationParams,
       returnToUrl,
     });
   } else {
-    alert("login");
     await oidc.login({
       doesCurrentHrefEnforceLogin: false,
       authorizationParams,
