@@ -62,7 +62,7 @@ export async function handleIframeMessage(params: {
   sessionStorage.setItem("iframe-src", url.href);
 
   const authorizationParams = {
-    idp_hint: frameMessageData.idp_hint,
+    kc_idp_hint: frameMessageData.idp_hint,
   };
 
   if (oidc.isUserLoggedIn) {
