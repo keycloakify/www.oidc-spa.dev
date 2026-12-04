@@ -1,9 +1,8 @@
 import logoSvgUrl from "#assets/img/logo.svg";
-import { DiscordIcon } from "#components/brand-icons";
-import { GithubStars } from "#components/github-stars";
+import { DiscordIcon, GithubIcon } from "#components/brand-icons";
 import { ModeToggle } from "#components/mode-toggle";
 import { NpmDownloads } from "#components/npm-downloads";
-import { Button } from "#components/ui/button";
+import { Button, buttonVariants } from "#components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#components/ui/dropdown-menu";
-import { DISCORD_URL, DOCUMENTATION_URL, NPM_PACKAGE_URL } from "#constants";
+import { DISCORD_URL, DOCUMENTATION_URL, GITHUB_REPO_URL, NPM_PACKAGE_URL } from "#constants";
 import { cn } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRightIcon, MenuIcon } from "lucide-react";
@@ -64,7 +63,15 @@ export function SiteHeader() {
             <span aria-hidden="true" className="mx-2 h-4 w-px bg-border" />
           </nav>
           <NpmDownloads className="max-sm:hidden" />
-          <GithubStars />
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline", size: "icon" })}
+          >
+            <GithubIcon />
+            <span className="sr-only">oidc-spa on GitHub (opens in a new tab)</span>
+          </a>
           <Button
             variant="outline"
             size="icon"
