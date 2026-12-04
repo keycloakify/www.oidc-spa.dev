@@ -7,6 +7,8 @@ import { TooltipProvider } from "#components/ui/tooltip";
 import { SITE_URL } from "#constants";
 import { seo } from "#lib/seo";
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import geistFontUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import geistMonoFontUrl from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
 import indexCssUrl from "../index.css?url";
 
@@ -39,6 +41,20 @@ export const Route = createRootRoute({
       }),
     ],
     links: [
+      {
+        rel: "preload",
+        href: geistFontUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: geistMonoFontUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "stylesheet", href: indexCssUrl },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
     ],
