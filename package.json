@@ -13,8 +13,9 @@
   "scripts": {
     "postinstall": "node --env-file-if-exists=.env scripts/sync-examples.ts",
     "sync:examples": "node --env-file-if-exists=.env scripts/sync-examples.ts",
+    "sync:npm-downloads": "node scripts/sync-npm-downloads.ts",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/sync-npm-downloads.ts && tsc -b && vite build",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",

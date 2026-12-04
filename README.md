@@ -36,3 +36,10 @@ functions do not need access to the repository's filesystem. Only manifest-liste
 The landing page remains prerendered. Examples render on request so direct links show the selected
 file immediately; every example remains in the sitemap. See [EXAMPLES_OVERHAUL_PLAN.md](./EXAMPLES_OVERHAUL_PLAN.md)
 for the implementation checklist and validation notes.
+
+`pnpm build` fetches the npm monthly download count once before compilation. The header renders
+this snapshot in its initial HTML, without fetching statistics in the browser or at request time.
+`src/lib/npm-downloads.gen.ts` is intentionally committed so builds can use the last committed
+count if npm fails or takes longer than five seconds. Commit refreshed snapshots to keep that
+fallback current. Run `pnpm sync:npm-downloads` to refresh it manually;
+`pnpm dev` uses the existing snapshot. The tooltip shows the snapshot's actual reporting dates.
