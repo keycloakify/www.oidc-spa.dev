@@ -64,3 +64,10 @@
 - [x] Added `tests/example-sources-plugin.test.ts` to ensure CSS remains readable source data without becoming a live stylesheet dependency. A negative-control check reproduced the original bug when the old watch registration was restored in memory.
 - [x] Verify desktop/mobile development styling and source hot reload after the fix. At 1600 px and 390 px the workspace spans the full viewport, no copied stylesheets are loaded, and there is no horizontal overflow. Editing and restoring a copied CSS file updated the source viewer without injecting that stylesheet; browser errors were empty.
 - [x] Rerun tests, lint, formatting, and the production build. All 15 tests pass; lint passes with the inherited iframe warning, and formatting and the production build pass.
+
+## Follow-up: hero and sticky header alignment
+
+- [x] Constrain the examples hero and wrapping selector to the same `wrapper` frame and horizontal padding as the site header; retain the wide editor/iframe workspace.
+- [x] Apply the sticky header's translucent background and backdrop blur only inside its bordered frame; keep its outer gutters transparent and unblurred.
+- [x] Verify in the development browser at 2048 px: header and hero both start at 304 px and measure 1440 px wide. At 390 px, both span the viewport without horizontal overflow. Inspect the header while scrolled.
+- [x] TypeScript and formatting checks pass.

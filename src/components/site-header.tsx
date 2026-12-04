@@ -33,8 +33,8 @@ function ExternalMark(props: { className?: string }) {
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 bg-background/85 backdrop-blur-md">
-      <div className="wrapper flex items-center justify-between gap-4 border-b px-5 py-4 sm:px-6">
+    <header className="sticky top-0 z-50">
+      <div className="wrapper flex items-center justify-between gap-4 border-b bg-background/85 px-5 py-4 backdrop-blur-md sm:px-6">
         <Link
           to="/"
           className="flex items-center gap-2"
