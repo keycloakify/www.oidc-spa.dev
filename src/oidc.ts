@@ -35,11 +35,13 @@ const { getOidc } = oidcSpa
   .withRuntimeConfigs({
     mode: "real",
     issuerUri,
-    clientId: "www.oidc-spa.dev",
+    clientId,
     debugLogs: true,
     sessionRestorationMethod: "iframe",
   })
   .createUtils();
+
+const SESSION_STORAGE_KEY= "iframe-src";
 
 export async function handleIframeMessage(params: {
   frameMessageData: {
@@ -59,7 +61,7 @@ export async function handleIframeMessage(params: {
   url.searchParams.set("error", "login_required");
   url.searchParams.set("iss", oidc.issuerUri);
 
-  sessionStorage.setItem("iframe-src", url.href);
+  sessionStorage.setItem(SESSION_STORAGE_KEY, url.href);
 
   const authorizationParams = {
     kc_idp_hint: frameMessageData.idp_hint,
@@ -82,9 +84,9 @@ export async function handleIframeMessage(params: {
 }
 
 export async function getIframeSrc() {
-  const url = sessionStorage.getItem("iframe-src");
+  const url = sessionStorage.getItem(SESSION_STORAGE_KEY);
   if (url !== null) {
-    sessionStorage.removeItem("iframe-src");
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
     // Complete the flow
     await getOidc();
   }

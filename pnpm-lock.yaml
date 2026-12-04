@@ -36,8 +36,8 @@ importers:
         specifier: ^14.1.0
         version: 14.13.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oidc-spa:
-        specifier: 11.0.0-rc.17
-        version: 11.0.0-rc.17(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.169.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)))(@types/react@19.3.0)(react@19.3.1)
+        specifier: 11.0.0-rc.18
+        version: 11.0.0-rc.18(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.169.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)))(@types/react@19.3.0)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1723,8 +1723,8 @@ packages:
     resolution: {integrity: sha512-EFVjAYfzWqWsBMRHPMAXLCDIJnpMhdWAqR7xG6M6a2cs6PMFpl/+Z20w9zDW4vkxOFfddegBKq9Rehd0bxWE7A==}
     engines: {node: '>= 10'}
 
-  oidc-spa@11.0.0-rc.17:
-    resolution: {integrity: sha512-tG7byq/SV9B58WSRPiESKFjS5txFdnaWHadrO4k0TJtkoBrEYME/SoQ7wCF6xYiN8xTcktyEAvOjprpzeg/a2A==}
+  oidc-spa@11.0.0-rc.18:
+    resolution: {integrity: sha512-WN5+Hm+hcizoPNgnDsZeZRdOY2YdEPOcn34o493X/5R7JVzcBdfa0NBaWJnyH4ptLd5zgWbrRO3wo0dWl3oCKA==}
     peerDependencies:
       '@angular/common': '*'
       '@angular/core': '*'
@@ -3640,7 +3640,7 @@ snapshots:
 
   object-treeify@1.1.33: {}
 
-  oidc-spa@11.0.0-rc.17(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.169.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)))(@types/react@19.3.0)(react@19.3.1):
+  oidc-spa@11.0.0-rc.18(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.169.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)))(@types/react@19.3.0)(react@19.3.1):
     optionalDependencies:
       '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start': 1.169.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0))

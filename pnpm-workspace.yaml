@@ -1,4 +1,4 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - oidc-spa@11.0.0-rc.17
+  - oidc-spa@11.0.0-rc.17 || 11.0.0-rc.18
