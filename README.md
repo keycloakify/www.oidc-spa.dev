@@ -18,12 +18,21 @@ scripts because the installed dependencies are already up to date.
 
 The generated files are git-ignored:
 
-- `public/examples/`: example source files, without the upstream `.git` directory.
+- `public/example-sources/`: example source files, without the upstream `.git` directory.
+  This separate URL prefix keeps source `index.html` files from shadowing the site's example pages.
 - `public/examples-icons/`: deployment favicons, falling back to this site's favicon when missing.
 - `src/lib/examples.gen.ts`: metadata ordered by the suffix in each example's `package.json`
   description, with Markdown descriptions, icon URLs, complete relative file lists, and URL helpers.
 
 The script loads `.env` and uses `GITHUB_TOKEN` when set. An exported environment value takes
 precedence over the empty declaration in `.env`; keep the token value in your shell or deployment
-environment. Upstream code is copied without running its install scripts. The existing examples
-UI does not consume the generated metadata yet.
+environment. Upstream code is copied without running its install scripts.
+
+The examples workspace uses `/examples/<id>?source=<relative path>`. Descriptions and syntax
+highlighting are rendered through TanStack Start RSC; their parsers stay on the server. Source
+contents are bundled as server data by `scripts/example-sources-plugin.ts`, so deployed server
+functions do not need access to the repository's filesystem. Only manifest-listed paths are accepted.
+
+The landing page remains prerendered. Examples render on request so direct links show the selected
+file immediately; every example remains in the sitemap. See [EXAMPLES_OVERHAUL_PLAN.md](./EXAMPLES_OVERHAUL_PLAN.md)
+for the implementation checklist and validation notes.

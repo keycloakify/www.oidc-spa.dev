@@ -284,12 +284,14 @@ export async function syncExamples() {
 
     // Only replace existing generated output after the full snapshot has been prepared.
     const publicDir = path.join(projectDir, "public");
-    const examplesDir = path.join(publicDir, "examples");
+    const examplesDir = path.join(publicDir, "example-sources");
     const destinationIconsDir = path.join(publicDir, "examples-icons");
     const modulePath = path.join(projectDir, "src/lib/examples.gen.ts");
     await mkdir(publicDir, { recursive: true });
     await rm(examplesDir, { recursive: true, force: true });
     await cp(sourceDir, examplesDir, { recursive: true });
+    // The old generated location shadows the site's /examples/<id> pages with source index.html files.
+    await rm(path.join(publicDir, "examples"), { recursive: true, force: true });
     await rm(destinationIconsDir, { recursive: true, force: true });
     await cp(iconsDir, destinationIconsDir, { recursive: true });
     await writeFile(modulePath, generateModule(examples, commit));

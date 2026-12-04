@@ -165,3 +165,83 @@
     display: none;
   }
 }
+
+/* The example descriptions are rendered as Markdown on the server. */
+.example-description {
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+}
+.example-description p {
+  margin: 0;
+}
+.example-description a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.example-description a:hover {
+  color: var(--brand);
+}
+.example-description code {
+  border-radius: 3px;
+  background: var(--muted);
+  padding: 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* Shiki emits themed token markup on the server; theme switching is CSS-only. */
+.source-highlight {
+  min-height: 100%;
+}
+.source-highlight .shiki {
+  margin: 0;
+  min-width: max-content;
+  min-height: 100%;
+  padding-block: 1rem;
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6rem;
+  counter-reset: source-line;
+}
+.source-highlight .shiki,
+.source-highlight .shiki span {
+  color: var(--shiki-light, var(--foreground));
+}
+.dark .source-highlight .shiki,
+.dark .source-highlight .shiki span {
+  color: var(--shiki-dark, var(--foreground));
+}
+.source-highlight .shiki code {
+  display: block;
+  font-family: inherit;
+}
+.source-highlight .line {
+  display: inline-block;
+  min-width: 100%;
+  min-height: 1.6rem;
+  padding-right: 1rem;
+}
+.source-highlight .line::before {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  width: 3.25rem;
+  margin-right: 1rem;
+  padding-right: 0.75rem;
+  background: var(--card);
+  color: var(--muted-foreground);
+  text-align: right;
+  content: counter(source-line);
+  counter-increment: source-line;
+  user-select: none;
+}
+.source-folder::-webkit-details-marker {
+  display: none;
+}
+details[open] > .source-folder > .folder-chevron {
+  transform: rotate(90deg);
+}
