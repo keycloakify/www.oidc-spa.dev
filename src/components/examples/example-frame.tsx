@@ -65,7 +65,7 @@ export function ExampleFrame({ example }: { example: Example }) {
         </p>
       )}
       {src === undefined ? (
-        <output className="flex min-h-0 flex-1 items-center justify-center">
+        <output className="flex min-h-0 flex-1 items-center justify-center bg-black">
           <span className="text-sm text-muted-foreground">Preparing the example…</span>
         </output>
       ) : (
@@ -73,7 +73,7 @@ export function ExampleFrame({ example }: { example: Example }) {
           ref={iframeRef}
           src={src}
           title={`${example.displayName} live example`}
-          className="block min-h-0 w-full flex-1 border-0 bg-white"
+          className="block min-h-0 w-full flex-1 border-0 bg-black"
         />
       )}
     </>
