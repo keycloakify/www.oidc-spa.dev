@@ -41,7 +41,7 @@ const { getOidc } = oidcSpa
   })
   .createUtils();
 
-const SESSION_STORAGE_KEY= "iframe-src";
+const SESSION_STORAGE_KEY = "iframe-src";
 
 export async function handleIframeMessage(params: {
   frameMessageData: {

@@ -139,9 +139,7 @@ function getRenderingNotice(stack: Stack): React.ReactNode {
     case "TanStack Start":
     case "Next.js": {
       const exampleUrl =
-        stack === "Next.js"
-          ? "https://next.oidc-spa.dev/"
-          : "https://tanstack-start.oidc-spa.dev/";
+        stack === "Next.js" ? "https://next.oidc-spa.dev/" : "https://tanstack-start.oidc-spa.dev/";
 
       return (
         <p>

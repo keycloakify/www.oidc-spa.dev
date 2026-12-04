@@ -179,9 +179,9 @@ function ExampleFrame({ example }: { example: Example }) {
         </p>
       )}
       {src === undefined ? (
-        <div role="status" className="flex h-[75svh] min-h-160 items-center justify-center">
-          <p className="text-sm text-muted-foreground">Preparing the example…</p>
-        </div>
+        <output className="flex h-[75svh] min-h-160 items-center justify-center">
+          <span className="text-sm text-muted-foreground">Preparing the example…</span>
+        </output>
       ) : (
         <iframe
           ref={iframeRef}
