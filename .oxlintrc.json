@@ -9,7 +9,14 @@
     "browser": true,
     "es2022": true
   },
-  "ignorePatterns": ["dist", ".claude", ".agents", "src/routeTree.gen.ts"],
+  "ignorePatterns": [
+    "dist",
+    ".claude",
+    ".agents",
+    "public",
+    "src/routeTree.gen.ts",
+    "src/lib/examples.gen.ts"
+  ],
   "rules": {
     "react/react-in-jsx-scope": "off",
     "react/rules-of-hooks": "error",

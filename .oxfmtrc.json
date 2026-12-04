@@ -6,6 +6,7 @@
     ".agents",
     "pnpm-lock.yaml",
     "public",
-    "src/routeTree.gen.ts"
+    "src/routeTree.gen.ts",
+    "src/lib/examples.gen.ts"
   ]
 }
