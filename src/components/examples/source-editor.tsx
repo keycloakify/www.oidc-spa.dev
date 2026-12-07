@@ -1,4 +1,5 @@
 import { Button } from "#components/ui/button";
+import { Spinner } from "#components/ui/spinner";
 import { getSourceLanguage, getSourceUrl, isImageFile } from "#lib/example-source";
 import { type Example } from "#lib/examples";
 import {
@@ -6,7 +7,6 @@ import {
   CopyIcon,
   DownloadIcon,
   FilesIcon,
-  LoaderCircleIcon,
   LockKeyholeIcon,
   PanelLeftIcon,
 } from "lucide-react";
@@ -17,12 +17,10 @@ export function SourceEditor({
   example,
   source,
   children,
-  isPending,
 }: {
   example: Example;
   source: string;
   children: ReactNode;
-  isPending: boolean;
 }) {
   const [showFiles, setShowFiles] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -62,12 +60,6 @@ export function SourceEditor({
             <div className="flex h-full min-w-0 items-center gap-2 border-r border-t-2 border-t-primary bg-card px-3 font-mono text-xs">
               <SourceFileIcon name={source} />
               <span className="truncate">{source.split("/").at(-1)}</span>
-              {isPending && (
-                <LoaderCircleIcon
-                  aria-label="Loading source"
-                  className="size-3 shrink-0 animate-spin text-muted-foreground"
-                />
-              )}
             </div>
             <div className="flex items-center">
               <Button
@@ -109,12 +101,17 @@ export function SourceEditor({
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Make the scrollable code region keyboard accessible.
             tabIndex={0}
             aria-label={`Source code of ${source}`}
-            aria-busy={isPending}
             className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <Suspense
               fallback={
-                <output className="block p-5 text-sm text-muted-foreground">Loading source…</output>
+                <output
+                  aria-busy="true"
+                  className="flex min-h-full items-center justify-center gap-2 p-5 text-sm text-muted-foreground"
+                >
+                  <Spinner aria-hidden="true" />
+                  Loading source…
+                </output>
               }
             >
               {children}

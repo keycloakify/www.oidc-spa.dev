@@ -32,6 +32,9 @@ The examples workspace uses `/examples/<id>?source=<relative path>`. Description
 highlighting are rendered through TanStack Start RSC; their parsers stay on the server. Source
 contents are bundled as server data by `scripts/example-sources-plugin.ts`, so deployed server
 functions do not need access to the repository's filesystem. Only manifest-listed paths are accepted.
+Navigation renders the workspace immediately while its description and highlighted source stream
+into loading boundaries. Selecting another source file keeps the live iframe mounted; content
+failures stay inside their panels so the rest of the workspace remains usable.
 
 The landing page remains prerendered. Examples render on request so direct links show the selected
 file immediately; every example remains in the sitemap. See [EXAMPLES_OVERHAUL_PLAN.md](./EXAMPLES_OVERHAUL_PLAN.md)

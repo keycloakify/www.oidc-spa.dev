@@ -24,6 +24,10 @@ export const getExampleContent = createServerFn({ method: "GET" })
     } catch {
       throw notFound();
     }
+    // Temporary development delay to preview the examples loading state.
+    if (import.meta.env.DEV) {
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+    }
     const [Description, Source] = await Promise.all([
       renderServerComponent(<ExampleDescription markdown={example.descriptionMd} />),
       renderServerComponent(<ExampleSource id={example.id} source={source} />),

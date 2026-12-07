@@ -1,6 +1,7 @@
 import { GithubIcon } from "#components/brand-icons";
 import { Eyebrow } from "#components/eyebrow";
 import { Button, buttonVariants } from "#components/ui/button";
+import { Spinner } from "#components/ui/spinner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +19,7 @@ import {
   type Example,
 } from "#lib/examples";
 import { cn } from "#lib/utils";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowDownToLineIcon,
   ArrowUpRightIcon,
@@ -42,7 +43,6 @@ export function ExamplesWorkspace({
   description: ReactNode;
   sourceContent: ReactNode;
 }) {
-  const isPending = useRouterState({ select: (state) => state.isLoading });
   const deploymentUrl = getExampleDeploymentUrl(example.id);
   return (
     <section className="w-full pb-8 sm:pb-10">
@@ -88,7 +88,19 @@ export function ExamplesWorkspace({
         <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between xl:gap-8">
           <div className="min-w-0 max-w-5xl">
             <h2 className="mb-2 text-xl font-medium tracking-tight">{example.displayName}</h2>
-            <Suspense fallback={<output>Loading description…</output>}>{description}</Suspense>
+            <div className="example-description min-h-[2lh]">
+              <Suspense
+                key={example.id}
+                fallback={
+                  <output className="flex items-center gap-2">
+                    <Spinner aria-hidden="true" />
+                    Loading description…
+                  </output>
+                }
+              >
+                {description}
+              </Suspense>
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <CloneButton id={example.id} />
@@ -110,7 +122,7 @@ export function ExamplesWorkspace({
         </div>
 
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <SourceEditor example={example} source={source} isPending={isPending}>
+          <SourceEditor example={example} source={source}>
             {sourceContent}
           </SourceEditor>
           <section
