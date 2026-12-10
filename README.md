@@ -35,6 +35,9 @@ functions do not need access to the repository's filesystem. Only manifest-liste
 Navigation renders the workspace immediately while its description and highlighted source stream
 into loading boundaries. Selecting another source file keeps the live iframe mounted; content
 failures stay inside their panels so the rest of the workspace remains usable.
+The iframe login bridge saves the page's scroll position in session storage before leaving for
+sign-in and restores it once OIDC finishes the return flow. The snapshot is used only once and
+only for the exact examples URL; ordinary refresh and history restoration stay with the router.
 
 Home and Examples own separate layouts. Home keeps a continuous bordered frame visible while
 its lazy content loads, and its footer appears with that content. Examples keeps its wide

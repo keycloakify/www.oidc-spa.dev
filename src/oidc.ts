@@ -1,5 +1,9 @@
 import { oidcSpa } from "oidc-spa/client";
 import { assert } from "tsafe";
+import {
+  restoreExampleScrollPosition,
+  saveExampleScrollPosition,
+} from "#lib/example-scroll-position";
 
 const issuerUri = "https://phasetwo.oidc-spa.dev/realms/demo-realm";
 const clientId = "www.oidc-spa.dev";
@@ -51,6 +55,7 @@ export async function handleIframeMessage(params: {
   };
 }): Promise<never> {
   const returnToUrl = window.location.href;
+  saveExampleScrollPosition();
   const oidc = await getOidc();
 
   const { frameMessageData } = params;
@@ -89,6 +94,7 @@ export async function getIframeSrc() {
     sessionStorage.removeItem(SESSION_STORAGE_KEY);
     // Complete the flow
     await getOidc();
+    restoreExampleScrollPosition();
   }
   return url ?? undefined;
 }
