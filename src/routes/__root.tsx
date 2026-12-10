@@ -1,5 +1,3 @@
-import { ScrollToTop } from "#components/scroll-to-top";
-import { SiteFooter } from "#components/site-footer";
 import { SiteHeader } from "#components/site-header";
 import { ThemeProvider } from "#components/theme-provider";
 import { Button } from "#components/ui/button";
@@ -79,14 +77,7 @@ function RootComponent() {
           <LazyMotion features={domAnimation} strict>
             <MotionConfig reducedMotion="user">
               <TooltipProvider>
-                <div className="flex min-h-svh flex-col">
-                  <SiteHeader />
-                  <main className="flex-1">
-                    <Outlet />
-                  </main>
-                  <SiteFooter />
-                </div>
-                <ScrollToTop />
+                <Outlet />
               </TooltipProvider>
             </MotionConfig>
           </LazyMotion>
@@ -99,15 +90,23 @@ function RootComponent() {
 
 function NotFound() {
   return (
-    <section className="wrapper">
-      <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-5 py-16 text-center sm:px-10 sm:py-24">
-        <h1 className="text-4xl font-medium tracking-tighter text-balance sm:text-6xl">
-          Page not found
-        </h1>
-        <Button size="lg" nativeButton={false} render={<Link to="/" />} className="mt-3 h-10 px-4">
-          Back to home
-        </Button>
-      </div>
-    </section>
+    <div className="flex min-h-svh flex-col">
+      <SiteHeader />
+      <main className="wrapper w-full flex-1">
+        <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-5 py-16 text-center sm:px-10 sm:py-24">
+          <h1 className="text-4xl font-medium tracking-tighter text-balance sm:text-6xl">
+            Page not found
+          </h1>
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={<Link to="/" />}
+            className="mt-3 h-10 px-4"
+          >
+            Back to home
+          </Button>
+        </div>
+      </main>
+    </div>
   );
 }

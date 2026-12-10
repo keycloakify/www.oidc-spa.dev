@@ -86,9 +86,9 @@ export function ExamplesWorkspace({
 
       <div className="px-3 sm:px-6 2xl:px-8">
         <div className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between xl:gap-8">
-          <div className="min-w-0 max-w-5xl">
+          <div className="min-w-0 max-w-3xl flex-1">
             <h2 className="mb-2 text-xl font-medium tracking-tight">{example.displayName}</h2>
-            <div className="example-description min-h-[2lh]">
+            <div className="example-description min-h-[3lh]">
               <Suspense
                 key={example.id}
                 fallback={

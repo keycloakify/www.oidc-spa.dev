@@ -36,6 +36,10 @@ Navigation renders the workspace immediately while its description and highlight
 into loading boundaries. Selecting another source file keeps the live iframe mounted; content
 failures stay inside their panels so the rest of the workspace remains usable.
 
+Home and Examples own separate layouts. Home keeps a continuous bordered frame visible while
+its lazy content loads, and its footer appears with that content. Examples keeps its wide
+workspace and has no footer. The document reserves scrollbar space across both layouts.
+
 The landing page remains prerendered. Examples render on request so direct links show the selected
 file immediately; every example remains in the sitemap. See [EXAMPLES_OVERHAUL_PLAN.md](./EXAMPLES_OVERHAUL_PLAN.md)
 for the implementation checklist and validation notes.

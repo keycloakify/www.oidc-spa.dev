@@ -1,5 +1,6 @@
+import { ExamplesLayout } from "#components/examples/examples-layout";
 import { seo } from "#lib/seo";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/examples")({
   head: () => ({
@@ -10,5 +11,5 @@ export const Route = createFileRoute("/examples")({
       path: "/examples",
     }),
   }),
-  component: Outlet,
+  component: ExamplesLayout,
 });
