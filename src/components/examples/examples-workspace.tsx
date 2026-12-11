@@ -31,6 +31,7 @@ import {
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { ExampleFrame } from "./example-frame";
 import { SourceEditor } from "./source-editor";
+import { useWorkspaceAlignment } from "./use-workspace-alignment";
 
 export function ExamplesWorkspace({
   example,
@@ -43,7 +44,6 @@ export function ExamplesWorkspace({
   description: ReactNode;
   sourceContent: ReactNode;
 }) {
-  const deploymentUrl = getExampleDeploymentUrl(example.id);
   return (
     <section className="w-full pb-8 sm:pb-10">
       <div className="wrapper px-5 pt-8 sm:px-6 sm:pt-10">
@@ -125,38 +125,69 @@ export function ExamplesWorkspace({
           <SourceEditor example={example} source={source}>
             {sourceContent}
           </SourceEditor>
-          <section
-            aria-label="Live example"
-            className="flex h-[70svh] min-h-128 min-w-0 flex-col overflow-hidden rounded-xl border bg-card lg:h-[76svh]"
-          >
-            <header className="flex min-h-11 shrink-0 items-center gap-2 border-b bg-muted/40 px-3 py-1.5">
-              <GlobeIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="shrink-0 text-xs font-medium">Iframe to</span>
-              <a
-                href={deploymentUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-w-0 truncate font-mono text-[0.6875rem] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                title={deploymentUrl}
-              >
-                {deploymentUrl}
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-              <Button
-                className="ml-auto"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Open live example in a new tab"
-                nativeButton={false}
-                render={<a href={deploymentUrl} target="_blank" rel="noopener noreferrer" />}
-              >
-                <ArrowUpRightIcon />
-              </Button>
-            </header>
-            <ExampleFrame key={example.id} example={example} />
-          </section>
+          <ExamplePreview example={example} />
         </div>
       </div>
+    </section>
+  );
+}
+
+function ExamplePreview({ example }: { example: Example }) {
+  const deploymentUrl = getExampleDeploymentUrl(example.id);
+  const { pane, reveal, onWheelCapture, onKeyDownCapture } = useWorkspaceAlignment();
+  useEffect(() => {
+    let pendingFrame = 0;
+    function onBlur() {
+      pendingFrame = requestAnimationFrame(() => {
+        // Focusing a child frame blurs the parent window. Leaving the browser must not scroll it.
+        if (document.hasFocus() && document.activeElement === pane.current?.querySelector("iframe"))
+          reveal();
+      });
+    }
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      cancelAnimationFrame(pendingFrame);
+    };
+  }, [pane, reveal]);
+  return (
+    <section
+      ref={pane}
+      onPointerEnter={(event) => {
+        // Cross-origin wheel events stay in the iframe. Reveal it on intentional entry;
+        // ignore the initial pointer entry with no previous target (e.g. on reload).
+        if (event.pointerType === "touch" || event.relatedTarget instanceof Node) reveal();
+      }}
+      onWheelCapture={onWheelCapture}
+      onKeyDownCapture={onKeyDownCapture}
+      aria-label="Live example"
+      className="workspace-pane flex h-[70svh] min-w-0 flex-col overflow-hidden rounded-xl border bg-card lg:h-[76svh]"
+    >
+      <header className="flex min-h-11 shrink-0 items-center gap-2 border-b bg-muted/40 px-3 py-1.5">
+        <GlobeIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        <span className="shrink-0 text-xs font-medium">Iframe to</span>
+        <a
+          href={deploymentUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-w-0 truncate font-mono text-[0.6875rem] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          title={deploymentUrl}
+        >
+          {deploymentUrl}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        <Button
+          className="ml-auto"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Open live example in a new tab"
+          nativeButton={false}
+          render={<a href={deploymentUrl} target="_blank" rel="noopener noreferrer" />}
+        >
+          <ArrowUpRightIcon />
+        </Button>
+      </header>
+      <ExampleFrame key={example.id} example={example} />
     </section>
   );
 }

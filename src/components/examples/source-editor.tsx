@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SourceExplorer } from "./source-explorer";
 import { SourceFileIcon } from "./source-icon";
 import { SourceDocument } from "./source-document";
+import { useWorkspaceAlignment } from "./use-workspace-alignment";
 
 export function SourceEditor({
   example,
@@ -23,6 +24,13 @@ export function SourceEditor({
   source: string;
   children: ReactNode;
 }) {
+  const { pane, reveal, onWheelCapture, onKeyDownCapture } = useWorkspaceAlignment();
+  const pendingFileAlignment = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (pendingFileAlignment.current !== source) return;
+    pendingFileAlignment.current = undefined;
+    reveal();
+  }, [source, reveal]);
   const [showFiles, setShowFiles] = useState(true);
   const [copied, setCopied] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
@@ -36,8 +44,22 @@ export function SourceEditor({
 
   return (
     <section
+      ref={pane}
+      onWheelCapture={onWheelCapture}
+      onTouchMoveCapture={reveal}
+      onKeyDownCapture={onKeyDownCapture}
+      onClickCapture={(event) => {
+        if (!(event.target as Element).closest(".source-explorer")) return;
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        const link = (event.target as Element).closest("a");
+        const nextSource = link ? new URL(link.href).searchParams.get("source") : undefined;
+        if (nextSource && nextSource !== source) {
+          // Router restoration runs during navigation. Align after the selected file commits.
+          pendingFileAlignment.current = nextSource;
+        } else reveal();
+      }}
       aria-label="Read-only source editor"
-      className="source-editor flex h-[70svh] min-h-128 min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-foreground lg:h-[76svh]"
+      className="source-editor workspace-pane flex h-[70svh] min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-foreground lg:h-[76svh]"
     >
       <div className="source-editor-titlebar flex h-11 shrink-0 items-center justify-between gap-2 border-b bg-muted px-3">
         <div className="flex items-center gap-2 text-xs font-medium">

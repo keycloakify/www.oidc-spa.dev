@@ -1,5 +1,33 @@
 # Precomputed source intelligence
 
+## Follow-up: reveal workspace on interaction
+
+- [x] Align a clipped source pane below the sticky header when scrolling or using file navigation.
+- [x] Keep already visible panes stable; avoid loading/restore-triggered scrolling and repeated animations.
+- [x] Respect reduced motion, stacked mobile panes, and short viewports.
+- [x] Use pointer entry or frame focus for the iframe: cross-origin scrolling stays in the child document.
+      Optional preference question was sent; pointer entry was used as the stated default.
+- [x] Verify alignment, scrolling, file navigation, restoration, and iframe interaction in Chrome.
+- [x] Run typecheck, lint, formatting, focused tests, and production build.
+
+Workspace alignment complete. `use-workspace-alignment.ts` handles input intent, sticky-header
+clearance, reduced motion, and deduplicated smooth scrolling; `workspace-scroll.ts` contains the
+bounded alignment calculation. File clicks wait for the router to commit the new source, so scroll
+restoration cannot cancel the reveal. Code loading, reload, history, and auth restoration don't
+initiate alignment. The iframe has no interception overlay: pointer entry or child-frame focus reveals
+it, and focus detection ignores leaving the browser. Pane heights are capped for short viewports.
+
+Validation: all 39 Node tests, TypeScript, formatting and production build pass; lint has only the
+same three pre-existing warnings. Production Chrome checks pass for real wheel scrolling, stable
+visible panes, folder/file clicks, retained description/iframe, reload restoration, keyboard/reduced
+motion, stacked mobile panes, and short viewports. Independent native cross-origin iframe checks
+confirm that the first mouse click and touch tap reach their controls while focus reveals the pane.
+Temporary scripts: `/tmp/oidc-layout-check/workspace-alignment.mjs` (pointer-entry automation disables
+Chrome process isolation to avoid Playwright's cross-process hover routing issue; same-origin security
+is still asserted) and `iframe-focus-alignment.mjs` (default Chrome settings, mouse and touch).
+Build log: `/tmp/oidc-layout-check/workspace-alignment-build.log`. No dependencies added, commit,
+or deployment made. Development server: `http://localhost:3009`.
+
 ## Follow-up: VS Code Modern themes
 
 - [x] Match server-rendered syntax to the inherited Dark+/Light+ token rules and Modern editor colors.

@@ -199,6 +199,17 @@
   font-size: 0.85em;
 }
 
+/* Keep an interacted-with pane below the sticky header, even on short viewports. */
+.workspace-pane {
+  min-height: min(32rem, calc(100svh - 6rem));
+  max-height: calc(100svh - 6rem);
+}
+.source-explorer,
+.source-editor section[aria-label^="Source code of"],
+.source-scratchpad .cm-scroller {
+  overscroll-behavior: contain;
+}
+
 /* Scoped VS Code Modern workbench palette. Portaled type panels need the same scope.
    https://github.com/microsoft/vscode/tree/main/extensions/theme-defaults/themes */
 :where(.source-editor, .source-type-popup) {

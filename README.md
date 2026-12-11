@@ -47,6 +47,12 @@ source-dependent index route, so selecting a file only requests that file's high
 Both use the router's cache while their build snapshot remains unchanged: returning to a cached file
 or example reuses its RSC payload. Selecting another source file keeps the description and live iframe
 mounted; content failures stay inside their panels so the rest of the workspace remains usable.
+Interacting with a clipped source pane (scroll gestures, keyboard scrolling, or file-tree navigation)
+smoothly reveals it below the sticky header. A clipped preview is revealed on pointer entry or frame
+focus because cross-origin iframe scroll events stay in the embedded document. Already visible panes
+stay in place; reload, history, and sign-in restoration do not trigger this alignment. Reduced-motion
+preferences are respected, and the panes fit short viewports as well as stacked mobile layouts.
+
 The iframe login bridge saves the page's scroll position in session storage before leaving for
 sign-in and restores it once OIDC finishes the return flow. The snapshot is used only once and
 only for the exact examples URL; ordinary refresh and history restoration stay with the router.
