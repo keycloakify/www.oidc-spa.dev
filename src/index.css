@@ -252,3 +252,30 @@
 details[open] > .source-folder > .folder-chevron {
   transform: rotate(90deg);
 }
+.source-folder-open,
+.source-icon-dark {
+  display: none;
+}
+details[open] > .source-folder > .source-folder-open {
+  display: block;
+}
+details[open] > .source-folder > .source-folder-closed,
+.dark .source-icon-light {
+  display: none;
+}
+.dark .source-icon-dark {
+  display: initial;
+}
+.source-tree-branch {
+  position: relative;
+}
+.source-tree-branch::before {
+  position: absolute;
+  inset-block: 0;
+  left: var(--tree-guide-left);
+  width: 1px;
+  background: var(--border);
+  opacity: 0.6;
+  content: "";
+  pointer-events: none;
+}

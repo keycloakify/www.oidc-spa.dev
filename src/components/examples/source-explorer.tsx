@@ -1,25 +1,9 @@
 import { buildFileTree, type FileNode } from "#lib/example-source";
 import { cn } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon, FileCodeIcon, FileIcon, FileJsonIcon, FolderIcon } from "lucide-react";
-import { useMemo } from "react";
-
-export function SourceFileIcon({ name }: { name: string }) {
-  const Icon = /\.(json|webmanifest)$/.test(name)
-    ? FileJsonIcon
-    : /\.(tsx?|jsx?|vue|html|css)$/.test(name)
-      ? FileCodeIcon
-      : FileIcon;
-  return (
-    <Icon
-      aria-hidden="true"
-      className={cn(
-        "size-3.5 shrink-0",
-        /\.[jt]sx?$/.test(name) ? "text-brand" : "text-muted-foreground",
-      )}
-    />
-  );
-}
+import { ChevronRightIcon } from "lucide-react";
+import { useMemo, type CSSProperties } from "react";
+import { SourceFileIcon, SourceFolderIcon } from "./source-icon";
 
 export function SourceExplorer({
   id,
@@ -34,15 +18,18 @@ export function SourceExplorer({
   return (
     <nav
       aria-label="Source files"
-      className="min-h-0 w-40 shrink-0 overflow-auto border-r bg-muted/25 py-3 xl:w-48"
+      className="min-h-0 w-40 shrink-0 overflow-auto border-r bg-muted/25 py-2 font-sans sm:w-48 xl:w-56"
     >
-      <div className="mb-2 flex items-center gap-1 px-3 font-mono text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase">
-        <ChevronRightIcon aria-hidden="true" className="size-3 shrink-0 rotate-90" />
-        <span className="truncate" title={id}>
-          {id}
-        </span>
-      </div>
-      <FileList nodes={tree} id={id} source={source} depth={0} />
+      <details open>
+        <summary className="source-folder mb-1 flex h-7 cursor-pointer list-none items-center gap-1.5 px-2 text-[0.6875rem] font-semibold tracking-wide text-foreground uppercase focus-visible:outline-2 focus-visible:outline-ring">
+          <ChevronRightIcon aria-hidden="true" className="folder-chevron size-3 shrink-0" />
+          <SourceFolderIcon />
+          <span className="truncate" title={id}>
+            {id}
+          </span>
+        </summary>
+        <FileList nodes={tree} id={id} source={source} depth={0} />
+      </details>
     </nav>
   );
 }
@@ -59,7 +46,14 @@ function FileList({
   depth: number;
 }) {
   return (
-    <ul>
+    <ul
+      className={depth > 0 ? "source-tree-branch" : undefined}
+      style={
+        depth > 0
+          ? ({ "--tree-guide-left": `${14 + (depth - 1) * 12}px` } as CSSProperties)
+          : undefined
+      }
+    >
       {nodes.map((node) => (
         <li key={node.path}>
           {node.children ? (
@@ -68,11 +62,12 @@ function FileList({
               open={source.startsWith(`${node.path}/`) || (depth === 0 && node.name === "src")}
             >
               <summary
-                className="source-folder flex cursor-pointer list-none items-center gap-1.5 py-1.5 pr-2 text-xs text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-                style={{ paddingLeft: 12 + depth * 12 }}
+                className="source-folder flex h-6 cursor-pointer list-none items-center gap-1.5 pr-2 text-[0.8125rem] text-foreground/85 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                style={{ paddingLeft: 8 + depth * 12 }}
+                title={node.path}
               >
                 <ChevronRightIcon aria-hidden="true" className="folder-chevron size-3 shrink-0" />
-                <FolderIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                <SourceFolderIcon path={node.path} />
                 <span className="truncate">{node.name}</span>
               </summary>
               <FileList nodes={node.children} id={id} source={source} depth={depth + 1} />
@@ -88,14 +83,14 @@ function FileList({
               aria-current={source === node.path ? "page" : undefined}
               title={node.path}
               className={cn(
-                "flex items-center gap-2 border-l-2 py-1.5 pr-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                "flex h-6 items-center gap-1.5 border-l-2 pr-2 text-[0.8125rem] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 source === node.path
-                  ? "border-primary bg-primary/10 text-foreground"
-                  : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "border-primary bg-primary/10 font-medium text-foreground"
+                  : "border-transparent text-foreground/85 hover:bg-muted hover:text-foreground",
               )}
               style={{ paddingLeft: 24 + depth * 12 }}
             >
-              <SourceFileIcon name={node.name} />
+              <SourceFileIcon path={node.path} />
               <span className="truncate">{node.name}</span>
             </Link>
           )}

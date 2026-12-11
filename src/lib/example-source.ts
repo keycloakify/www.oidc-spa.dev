@@ -1,5 +1,10 @@
 export type FileNode = { name: string; path: string; children?: FileNode[] };
 
+/** Material Icon Theme associations use the name and, optionally, its immediate parent. */
+export function getIconResourceKey(resource: string) {
+  return resource.toLowerCase().split("/").slice(-2).join("/");
+}
+
 /** Only paths from the generated manifest can be selected. Never resolve arbitrary input on disk. */
 export function selectSourceFile(files: readonly string[], requested?: string): string {
   const source =

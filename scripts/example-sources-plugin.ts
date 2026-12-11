@@ -65,7 +65,7 @@ export function exampleSourcesPlugin(): Plugin {
         output.type === "chunk" ? Object.keys(output.modules) : [],
       );
       const forbidden = modules.filter((id) =>
-        /node_modules\/(?:react-markdown|@shikijs\/|shiki\/|micromark(?:\/|-)|remark-parse\/|vscode-textmate\/|vscode-oniguruma\/)/.test(
+        /node_modules\/(?:material-icon-theme\/|react-markdown|@shikijs\/|shiki\/|micromark(?:\/|-)|remark-parse\/|vscode-textmate\/|vscode-oniguruma\/)/.test(
           id,
         ),
       );

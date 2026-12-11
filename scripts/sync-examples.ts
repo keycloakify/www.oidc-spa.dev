@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
+import { generateExplorerIcons } from "./generate-explorer-icons.ts";
 
 const githubRepo = "keycloakify/oidc-spa";
 const branch = "v11_overhaul";
@@ -295,6 +296,7 @@ export async function syncExamples() {
     await rm(destinationIconsDir, { recursive: true, force: true });
     await cp(iconsDir, destinationIconsDir, { recursive: true });
     await writeFile(modulePath, generateModule(examples, commit));
+    await generateExplorerIcons(examples);
     console.log(`[examples] Generated ${examples.length} examples from ${commit.slice(0, 12)}.`);
   } finally {
     await rm(temporaryDir, { recursive: true, force: true });

@@ -23,6 +23,15 @@ The generated files are git-ignored:
 - `public/examples-icons/`: deployment favicons, falling back to this site's favicon when missing.
 - `src/lib/examples.gen.ts`: metadata ordered by the suffix in each example's `package.json`
   description, with Markdown descriptions, icon URLs, complete relative file lists, and URL helpers.
+- `src/lib/explorer-icons.gen.ts` and `src/assets/explorer-icons.gen.svg`: trimmed Material Icon Theme
+  associations and a shared SVG sprite containing only icons needed by the examples.
+
+The file tree uses [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)
+file and open/closed folder icons, compact rows, and indentation guides. Its package is a build-only
+dependency. Example sync and `pnpm build` regenerate the subset; `pnpm sync:explorer-icons` refreshes
+it without fetching examples. Vite fingerprints the sprite as a separate cacheable asset, shared by
+the tree and active file tab. No icon-theme generator runs in the browser. The upstream MIT license
+is included at `public/material-icon-theme-LICENSE.txt`.
 
 The script loads `.env` and uses `GITHUB_TOKEN` when set. An exported environment value takes
 precedence over the empty declaration in `.env`; keep the token value in your shell or deployment

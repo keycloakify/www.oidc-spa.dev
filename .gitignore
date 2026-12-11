@@ -33,4 +33,6 @@ dist-ssr
 /public/example-sources/
 /public/examples-icons/
 /src/lib/examples.gen.ts
+/src/lib/explorer-icons.gen.ts
+/src/assets/explorer-icons.gen.svg
 

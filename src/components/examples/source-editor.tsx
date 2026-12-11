@@ -11,7 +11,8 @@ import {
   PanelLeftIcon,
 } from "lucide-react";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { SourceExplorer, SourceFileIcon } from "./source-explorer";
+import { SourceExplorer } from "./source-explorer";
+import { SourceFileIcon } from "./source-icon";
 
 export function SourceEditor({
   example,
@@ -58,7 +59,7 @@ export function SourceEditor({
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b bg-muted/15 pr-1.5">
             <div className="flex h-full min-w-0 items-center gap-2 border-r border-t-2 border-t-primary bg-card px-3 font-mono text-xs">
-              <SourceFileIcon name={source} />
+              <SourceFileIcon path={source} />
               <span className="truncate">{source.split("/").at(-1)}</span>
             </div>
             <div className="flex items-center">
