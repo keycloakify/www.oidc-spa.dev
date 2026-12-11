@@ -42,8 +42,11 @@ highlighting are rendered through TanStack Start RSC; their parsers stay on the 
 contents are bundled as server data by `scripts/example-sources-plugin.ts`, so deployed server
 functions do not need access to the repository's filesystem. Only manifest-listed paths are accepted.
 Navigation renders the workspace immediately while its description and highlighted source stream
-into loading boundaries. Selecting another source file keeps the live iframe mounted; content
-failures stay inside their panels so the rest of the workspace remains usable.
+into independent loading boundaries. The example route caches its description separately from the
+source-dependent index route, so selecting a file only requests that file's highlighted content.
+Both use the router's cache while their build snapshot remains unchanged: returning to a cached file
+or example reuses its RSC payload. Selecting another source file keeps the description and live iframe
+mounted; content failures stay inside their panels so the rest of the workspace remains usable.
 The iframe login bridge saves the page's scroll position in session storage before leaving for
 sign-in and restores it once OIDC finishes the return flow. The snapshot is used only once and
 only for the exact examples URL; ordinary refresh and history restoration stay with the router.

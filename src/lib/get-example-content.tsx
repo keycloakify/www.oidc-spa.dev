@@ -5,7 +5,18 @@ import { ExampleDescription, ExampleSource } from "#components/examples/example-
 import { getExample } from "./examples";
 import { selectSourceFile } from "./example-source";
 
-export const getExampleContent = createServerFn({ method: "GET" })
+export const getExampleDescription = createServerFn({ method: "GET" })
+  .validator((input: { id: string }) => {
+    if (!input || typeof input.id !== "string") throw new Error("Invalid example request.");
+    return input;
+  })
+  .handler(async ({ data }) => {
+    const example = getExample(data.id);
+    if (!example) throw notFound();
+    return renderServerComponent(<ExampleDescription markdown={example.descriptionMd} />);
+  });
+
+export const getExampleSource = createServerFn({ method: "GET" })
   .validator((input: { id: string; source?: string }) => {
     if (
       !input ||
@@ -24,9 +35,5 @@ export const getExampleContent = createServerFn({ method: "GET" })
     } catch {
       throw notFound();
     }
-    const [Description, Source] = await Promise.all([
-      renderServerComponent(<ExampleDescription markdown={example.descriptionMd} />),
-      renderServerComponent(<ExampleSource id={example.id} source={source} />),
-    ]);
-    return { source, Description, Source };
+    return renderServerComponent(<ExampleSource id={example.id} source={source} />);
   });
