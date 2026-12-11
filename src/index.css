@@ -311,6 +311,46 @@ details[open] > .source-folder > .source-folder-closed,
   margin-top: 0.65rem;
   color: var(--muted-foreground);
 }
+.source-type-reference {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.source-definition-links:empty {
+  display: none;
+}
+.source-definition-links {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+.source-definition-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.3rem;
+  color: var(--brand);
+  text-decoration: none;
+}
+.source-definition-link:hover {
+  text-decoration: underline;
+}
+.source-definition-link small {
+  margin: 0;
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-type-popup a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.source-highlight .line[data-definition-target] {
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  box-shadow: inset 2px 0 var(--primary);
+}
 .source-scratchpad .cm-editor {
   height: 100%;
   min-height: 100%;

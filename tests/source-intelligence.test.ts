@@ -11,6 +11,10 @@ import {
   hashSource,
   mapSnapshot,
   parseIntelligence,
+  getDefinitionHref,
+  getDefinitionLinks,
+  parseDefinitionHash,
+  getTypeSignatureParts,
   type SourceIntelligence,
   type SnapshotState,
   type SourceEdit,
@@ -98,6 +102,78 @@ test("resolves dependency declarations, aliases, documentation, narrowing, and s
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("precomputes local definitions and type declarations through renamed imports and re-exports", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "source-definitions-"));
+  const model =
+    'export type Person = { displayName: string };\nexport function makePerson(): Person { return { displayName: "Jane" }; }';
+  const source =
+    'import { makePerson as usePerson } from "#/barrel";\nexport function test() { const user = usePerson(); return user.displayName; }';
+  try {
+    await writeFile(path.join(directory, "model.ts"), model);
+    await writeFile(
+      path.join(directory, "barrel.ts"),
+      'export { makePerson, type Person } from "./model";',
+    );
+    await writeFile(path.join(directory, "main.ts"), source);
+    await writeFile(
+      path.join(directory, "tsconfig.json"),
+      JSON.stringify({ compilerOptions: { paths: { "#/*": ["./*"] } } }),
+    );
+    const data = analyzeProject(directory, ["main.ts", "barrel.ts", "model.ts"])["main.ts"];
+    const user = findHover(data, source.indexOf("user.displayName"))!;
+    assert.ok(
+      user.typeDefinitions?.some(
+        (target) => target.file === "model.ts" && target.name === "Person" && target.line === 1,
+      ),
+    );
+    assert.ok(
+      user.definitions?.some((target) => target.file === "main.ts" && target.name === "user"),
+    );
+    const imported = findHover(data, source.lastIndexOf("usePerson()"))!;
+    assert.ok(
+      imported.definitions?.some(
+        (target) => target.file === "model.ts" && target.name === "makePerson",
+      ),
+    );
+    const property = findHover(data, source.indexOf("displayName;"))!;
+    assert.ok(
+      property.definitions?.some(
+        (target) =>
+          target.file === "model.ts" && target.column === model.indexOf("displayName") + 1,
+      ),
+    );
+    assert.ok(
+      getTypeSignatureParts(user).some(
+        (part) => part.text === "Person" && part.target?.file === "model.ts",
+      ),
+    );
+    parseIntelligence(data, data.hash);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("definition URLs preserve source paths, line/column and deduplicate matching declarations", () => {
+  const target = { file: "src/routes/$id.tsx", name: "User", line: 12, column: 8 };
+  assert.equal(
+    getDefinitionHref("tanstack-start", target),
+    "/examples/tanstack-start?source=src%2Froutes%2F%24id.tsx#L12C8",
+  );
+  assert.deepEqual(parseDefinitionHash("#L12C8"), { line: 12, column: 8 });
+  assert.deepEqual(parseDefinitionHash("L12"), { line: 12, column: 1 });
+  for (const hash of ["L0", "L12C0", "../../file", "L90071992547409999"])
+    assert.equal(parseDefinitionHash(hash), undefined);
+  assert.equal(
+    getDefinitionLinks({
+      signature: "User",
+      documentation: "",
+      definitions: [target],
+      typeDefinitions: [target],
+    }).length,
+    1,
+  );
 });
 
 function edit(snapshot: SnapshotState, original: string, changes: SourceEdit[]) {

@@ -1,5 +1,11 @@
 /** Serializable build output. This module has no compiler or editor dependencies. */
-export type TypeInfo = { signature: string; documentation: string };
+export type DefinitionTarget = { file: string; name: string; line: number; column: number };
+export type TypeInfo = {
+  signature: string;
+  documentation: string;
+  definitions?: DefinitionTarget[];
+  typeDefinitions?: DefinitionTarget[];
+};
 export type MemberInfo = { label: string; kind: "property" | "method"; info: number };
 export type SourceRange = { from: number; to: number };
 export type HoverRange = SourceRange & { info: number };
@@ -46,6 +52,52 @@ export function findHover(data: Pick<SourceIntelligence, "hovers" | "records">, 
     else if (position >= range.to) low = middle + 1;
     else return data.records[range.info];
   }
+}
+
+export function getDefinitionHash(target: Pick<DefinitionTarget, "line" | "column">) {
+  return `L${target.line}C${target.column}`;
+}
+
+export function parseDefinitionHash(hash: string) {
+  const match = /^#?L([1-9]\d*)(?:C([1-9]\d*))?$/.exec(hash);
+  if (!match) return;
+  const line = Number(match[1]);
+  const column = Number(match[2] ?? 1);
+  return Number.isSafeInteger(line) && Number.isSafeInteger(column) ? { line, column } : undefined;
+}
+
+export function getDefinitionHref(example: string, target: DefinitionTarget) {
+  return `/examples/${encodeURIComponent(example)}?${new URLSearchParams({ source: target.file })}#${getDefinitionHash(target)}`;
+}
+
+export function getDefinitionLinks(info: TypeInfo) {
+  const seen = new Set<string>();
+  return [
+    ...(info.typeDefinitions ?? []).map((target) => ({
+      target,
+      label: `Type definition: ${target.name}`,
+    })),
+    ...(info.definitions ?? []).map((target) => ({
+      target,
+      label: `Go to definition: ${target.name}`,
+    })),
+  ].filter(({ target }) => {
+    const key = `${target.file}:${target.line}:${target.column}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** Link only names for which the build emitted a local type declaration. No client parser. */
+export function getTypeSignatureParts(info: TypeInfo) {
+  return info.signature
+    .split(/([$A-Z_a-z][$\w]*)/g)
+    .filter(Boolean)
+    .map((text) => ({
+      text,
+      target: info.typeDefinitions?.find((target) => target.name === text),
+    }));
 }
 
 export type SnapshotState = SourceIntelligence & { valid: boolean };
@@ -132,6 +184,26 @@ export function getMemberCompletions(snapshot: SnapshotState, text: string, posi
   return { from: position - match[2].length, options: snapshot.members[index] };
 }
 
+function validDefinitionTargets(items: DefinitionTarget[] | undefined) {
+  return (
+    items === undefined ||
+    (Array.isArray(items) &&
+      items.every(
+        (item) =>
+          item &&
+          typeof item.file === "string" &&
+          item.file.length > 0 &&
+          !/(?:^\/|\\|(?:^|\/)\.{1,2}(?:\/|$))/.test(item.file) &&
+          !Array.from(item.file).some((character) => character.charCodeAt(0) < 32) &&
+          typeof item.name === "string" &&
+          Number.isSafeInteger(item.line) &&
+          item.line > 0 &&
+          Number.isSafeInteger(item.column) &&
+          item.column > 0,
+      ))
+  );
+}
+
 export function parseIntelligence(value: unknown, expectedHash: string): SourceIntelligence {
   const data = value as SourceIntelligence | undefined;
   if (
@@ -163,7 +235,11 @@ export function parseIntelligence(value: unknown, expectedHash: string): SourceI
   if (
     !data.records.every(
       (item) =>
-        item && typeof item.signature === "string" && typeof item.documentation === "string",
+        item &&
+        typeof item.signature === "string" &&
+        typeof item.documentation === "string" &&
+        validDefinitionTargets(item.definitions) &&
+        validDefinitionTargets(item.typeDefinitions),
     ) ||
     !data.hovers.every(
       (item, index) =>

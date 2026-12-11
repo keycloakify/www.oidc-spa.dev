@@ -1,5 +1,30 @@
 # Precomputed source intelligence
 
+## Follow-up: interactive hover and definitions
+
+- [x] Keep the type popup open while crossing from code to popup, reading/selecting it, or focusing links.
+- [x] Generate local symbol/type definition targets at build time; exclude dependencies outside the example.
+- [x] Link displayed type names and definitions to files/lines in the explorer, including same-file targets.
+- [x] Support definition navigation in the optional editor without remounting the preview or description.
+- [x] Verify hover traversal, keyboard access, navigation/history, target highlighting, tests, and build.
+
+Follow-up complete. Interactive type panels use a nonmodal Popover and a convex pointer corridor
+(`src/lib/hover-bridge.ts`), including the editor's native hover. The generator emits optional local
+symbol/type targets in existing records. Alias symbols preserve names such as `User_client` rather
+than exposing TypeScript's anonymous `__type`. Imported symbols/re-exports resolve to their declarations;
+targets outside the example manifest are omitted. `source-type-info.tsx` renders linked type names and
+definition links. Navigation uses `?source=...#L<line>C<column>`, reveals/highlights the line within the
+code pane, and preserves document scroll, cached description, and iframe. Repeat same-target actions
+explicitly reveal the line again. Keyboard-opened panels focus their links and restore code focus on Escape.
+
+Validation: all 35 Node tests, TypeScript, formatting and production build pass. Chrome checks against
+development and production pass for slow pointer traversal, text selection, linked type/symbol targets,
+same-file/cross-file navigation, hash reload/history, F1 focus/Escape, editor links, no eager editor
+download, and iframe/description preservation. Temporary regression script:
+`/tmp/oidc-layout-check/definition-navigation.mjs`; screenshot `definition-popup.png`; build log
+`definitions-build.log`. Lint has no errors (the inherited iframe warning, an analyzer-local pure helper,
+and the intentional effect trigger for repeat same-target navigation produce warnings).
+
 ## Objective and constraints
 
 Add accurate type/documentation hover to the existing RSC source viewer, followed by optional local

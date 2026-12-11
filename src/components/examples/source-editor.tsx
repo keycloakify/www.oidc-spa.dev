@@ -99,6 +99,7 @@ export function SourceEditor({
           <SourceDocument
             key={documentKey}
             source={source}
+            example={example}
             onTextChange={(text) => {
               editedText.current = { key: documentKey, text };
             }}

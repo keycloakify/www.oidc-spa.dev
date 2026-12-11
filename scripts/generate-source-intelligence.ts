@@ -10,6 +10,7 @@ import {
   type SourceIntelligence,
   type TypeInfo,
   type MemberInfo,
+  type DefinitionTarget,
 } from "../src/lib/source-intelligence.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -62,6 +63,43 @@ export function analyzeProject(directory: string, files: string[]) {
   const service = ts.createLanguageService(host);
   const program = service.getProgram()!;
   const checker = program.getTypeChecker();
+  const visibleFiles = new Set(files);
+  function symbolDefinitions(symbol: ts.Symbol | undefined): ts.DefinitionInfo[] | undefined {
+    return symbol?.declarations?.map((declaration) => {
+      const name =
+        "name" in declaration ? (declaration.name as ts.DeclarationName | undefined) : undefined;
+      const location = name ?? declaration;
+      return {
+        fileName: declaration.getSourceFile().fileName,
+        name: symbol.name,
+        textSpan: { start: location.getStart(), length: location.getWidth() },
+        kind: ts.ScriptElementKind.unknown,
+        containerKind: ts.ScriptElementKind.unknown,
+        containerName: "",
+      };
+    });
+  }
+  function definitionTargets(definitions: readonly ts.DefinitionInfo[] | undefined) {
+    const seen = new Set<string>();
+    const targets: DefinitionTarget[] = [];
+    for (const definition of definitions ?? []) {
+      const relative = path.relative(directory, definition.fileName).split(path.sep).join("/");
+      if (!visibleFiles.has(relative)) continue;
+      const targetFile = program.getSourceFile(definition.fileName);
+      if (!targetFile) continue;
+      const position = targetFile.getLineAndCharacterOfPosition(definition.textSpan.start);
+      const key = `${relative}:${position.line}:${position.character}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      targets.push({
+        file: relative,
+        name: definition.name,
+        line: position.line + 1,
+        column: position.character + 1,
+      });
+    }
+    return targets.length ? targets : undefined;
+  }
   const results: Record<string, SourceIntelligence> = {};
   const clean = (text: string) =>
     text
@@ -95,8 +133,13 @@ export function analyzeProject(directory: string, files: string[]) {
       zones: [],
     };
     function record(info: TypeInfo) {
-      info = { signature: clean(info.signature), documentation: clean(info.documentation) };
       info = {
+        ...info,
+        signature: clean(info.signature),
+        documentation: clean(info.documentation),
+      };
+      info = {
+        ...info,
         signature: info.signature.slice(0, 4000),
         documentation: info.documentation.slice(0, 4000),
       };
@@ -200,6 +243,8 @@ export function analyzeProject(directory: string, files: string[]) {
         const type = checker.getTypeAtLocation(node);
         if (!(type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown))) {
           const info = service.getQuickInfoAtPosition(file!.fileName, node.getStart(file));
+          const symbol = checker.getSymbolAtLocation(node);
+          const typeSymbol = checker.getNonNullableType(type).aliasSymbol;
           if (info)
             data.hovers.push({
               from: node.getStart(file),
@@ -207,6 +252,18 @@ export function analyzeProject(directory: string, files: string[]) {
               info: record({
                 signature: display(info.displayParts),
                 documentation: display(info.documentation),
+                definitions:
+                  definitionTargets(
+                    service.getDefinitionAtPosition(file!.fileName, node.getStart(file)),
+                  ) ??
+                  (!(symbol?.flags && symbol.flags & ts.SymbolFlags.Alias)
+                    ? definitionTargets(symbolDefinitions(symbol))
+                    : undefined),
+                typeDefinitions:
+                  definitionTargets(symbolDefinitions(typeSymbol)) ??
+                  definitionTargets(
+                    service.getTypeDefinitionAtPosition(file!.fileName, node.getStart(file)),
+                  ),
               }),
             });
         }

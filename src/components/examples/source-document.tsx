@@ -1,11 +1,16 @@
 import { Button } from "#components/ui/button";
 import { Spinner } from "#components/ui/spinner";
-import { Tooltip } from "@base-ui/react/tooltip";
-import { CatchBoundary } from "@tanstack/react-router";
+import { Popover } from "@base-ui/react/popover";
+import { CatchBoundary, useLocation, useNavigate } from "@tanstack/react-router";
+import type { Example } from "#lib/examples";
+import { isInHoverBridge } from "#lib/hover-bridge";
 import {
   findHover,
   hashSource,
   parseIntelligence,
+  getDefinitionHash,
+  parseDefinitionHash,
+  type DefinitionTarget,
   type SourceIntelligence,
   type TypeInfo,
 } from "#lib/source-intelligence";
@@ -16,26 +21,34 @@ import {
   useId,
   useRef,
   useState,
+  useCallback,
   type ReactNode,
   type PointerEvent,
 } from "react";
+import { SourceTypeInfo } from "./source-type-info";
 
 const SourceScratchpad = lazy(() => import("./source-scratchpad"));
 
 type HighlightToken = { from: number; to: number; style: string };
-type Hover = { anchor: HTMLElement; info: TypeInfo };
+type Hover = { anchor: HTMLElement; info: TypeInfo; keyboard: boolean };
 
 /** Load a single immutable file artifact on intent, never on route entry. */
 export function SourceDocument({
   source,
+  example,
   children,
   onTextChange,
 }: {
   source: string;
+  example: Example;
   children: ReactNode;
   onTextChange: (text: string | undefined) => void;
 }) {
   const viewport = useRef<HTMLElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const hash = useLocation({ select: (location) => location.hash });
+  const [definitionRequest, setDefinitionRequest] = useState(0);
   const typeId = useId();
   const helpId = useId();
   const [capability, setCapability] = useState<{ hash: string; url: string }>();
@@ -53,6 +66,7 @@ export function SourceDocument({
   const [reset, setReset] = useState(0);
   const [hover, setHover] = useState<Hover>();
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const dismissTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestId = useRef(0);
 
   useEffect(() => {
@@ -70,6 +84,7 @@ export function SourceDocument({
       // oxlint-disable-next-line react-hooks/exhaustive-deps -- This ref tracks the latest network request, not a rendered DOM element.
       controller.current?.abort();
       clearTimeout(hoverTimer.current);
+      clearTimeout(dismissTimer.current);
       // oxlint-disable-next-line react-hooks/exhaustive-deps -- This counter cancels pending async inspections.
       requestId.current++;
     };
@@ -87,8 +102,9 @@ export function SourceDocument({
         .then(async (response) => {
           if (!response.ok) throw new Error("Unable to load type information. Try again.");
           const result = parseIntelligence(await response.json(), capability.hash);
-          const hash = await hashSource(result.text);
-          if (hash !== result.hash) throw new Error("Type information does not match this source.");
+          const fetchedHash = await hashSource(result.text);
+          if (fetchedHash !== result.hash)
+            throw new Error("Type information does not match this source.");
           setData(result);
           setError(undefined);
           return result;
@@ -101,13 +117,99 @@ export function SourceDocument({
     return loading.current;
   }
 
-  function closeHover() {
+  const closeHover = useCallback(() => {
     requestId.current++;
     clearTimeout(hoverTimer.current);
+    clearTimeout(dismissTimer.current);
+    dismissTimer.current = undefined;
     setHover(undefined);
+  }, []);
+
+  const cancelDismiss = useCallback(() => {
+    clearTimeout(dismissTimer.current);
+    dismissTimer.current = undefined;
+  }, []);
+
+  const scheduleDismiss = useCallback(() => {
+    if (popup.current?.contains(document.activeElement) || dismissTimer.current) return;
+    dismissTimer.current = setTimeout(closeHover, 350);
+  }, [closeHover]);
+
+  useEffect(() => {
+    if (!hover) return;
+    function watchPointer(event: globalThis.PointerEvent) {
+      const element = popup.current;
+      if (!element) return;
+      if (
+        element.contains(event.target as Node) ||
+        element.contains(document.activeElement) ||
+        isInHoverBridge(
+          { x: event.clientX, y: event.clientY },
+          hover!.anchor.getBoundingClientRect(),
+          element.getBoundingClientRect(),
+        )
+      ) {
+        cancelDismiss();
+        // A pending hover on code crossed en route must not replace the popup under the pointer.
+        if (!hover!.anchor.contains(event.target as Node)) {
+          clearTimeout(hoverTimer.current);
+          requestId.current++;
+        }
+      } else scheduleDismiss();
+    }
+    document.addEventListener("pointermove", watchPointer, true);
+    return () => document.removeEventListener("pointermove", watchPointer, true);
+  }, [hover, cancelDismiss, scheduleDismiss]);
+
+  useEffect(() => {
+    const position = parseDefinitionHash(hash);
+    if (!position || session) return;
+    const element = viewport.current!;
+    let activeLine: HTMLElement | undefined;
+    function reveal() {
+      const line =
+        element.querySelectorAll<HTMLElement>(".source-highlight .line")[position!.line - 1];
+      if (!line || activeLine === line) return;
+      activeLine = line;
+      line.dataset.definitionTarget = "true";
+      const lineBounds = line.getBoundingClientRect();
+      const viewportBounds = element.getBoundingClientRect();
+      element.scrollTo({
+        top: element.scrollTop + lineBounds.top - viewportBounds.top - element.clientHeight / 3,
+        left: 0,
+        behavior: "instant",
+      });
+      element.focus({ preventScroll: true });
+    }
+    reveal();
+    const observer = new MutationObserver(reveal);
+    observer.observe(element, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (activeLine) delete activeLine.dataset.definitionTarget;
+    };
+  }, [hash, session, definitionRequest]);
+
+  function navigateToDefinition(target: DefinitionTarget) {
+    if (!example.files.includes(target.file)) return;
+    closeHover();
+    setSession(undefined);
+    onTextChange(undefined);
+    const sameLocation =
+      target.file === source && hash.replace(/^#/, "") === getDefinitionHash(target);
+    if (sameLocation) setDefinitionRequest((value) => value + 1);
+    void navigate({
+      to: "/examples/$example",
+      params: { example: example.id },
+      search: { source: target.file },
+      hash: getDefinitionHash(target),
+      hashScrollIntoView: false,
+      resetScroll: false,
+      replace: sameLocation,
+    });
   }
 
-  function inspectToken(anchor: HTMLElement, offset: number) {
+  function inspectToken(anchor: HTMLElement, offset: number, keyboard = false) {
     clearTimeout(hoverTimer.current);
     const request = ++requestId.current;
     hoverTimer.current = setTimeout(() => {
@@ -115,7 +217,10 @@ export function SourceDocument({
         .then((snapshot) => {
           if (request !== requestId.current || !anchor.isConnected) return;
           const info = findHover(snapshot, offset);
-          setHover(info ? { anchor, info } : undefined);
+          if (info) {
+            cancelDismiss();
+            setHover({ anchor, info, keyboard });
+          } else scheduleDismiss();
         })
         .catch(() => {
           /* Keep read-only browsing available if optional metadata fails. */
@@ -125,9 +230,23 @@ export function SourceDocument({
 
   function onPointerMove(event: PointerEvent<HTMLElement>) {
     if (!capability || editing || event.pointerType === "touch") return;
+    if (
+      hover &&
+      popup.current &&
+      !hover.anchor.contains(event.target as Node) &&
+      isInHoverBridge(
+        { x: event.clientX, y: event.clientY },
+        hover.anchor.getBoundingClientRect(),
+        popup.current.getBoundingClientRect(),
+      )
+    ) {
+      cancelDismiss();
+      return;
+    }
+    if (popup.current?.contains(document.activeElement)) return;
     const anchor = (event.target as Element).closest<HTMLElement>("[data-source-from]");
     if (!anchor) {
-      closeHover();
+      scheduleDismiss();
       return;
     }
     const caret = (
@@ -142,7 +261,11 @@ export function SourceDocument({
     const node = caret?.offsetNode ?? range?.startContainer;
     const offset = node && anchor.contains(node) ? (caret?.offset ?? range?.startOffset ?? 0) : 0;
     const position = Number(anchor.dataset.sourceFrom) + offset;
-    if (hover?.anchor === anchor && data && findHover(data, position) === hover.info) return;
+    if (hover?.anchor === anchor && data && findHover(data, position) === hover.info) {
+      clearTimeout(hoverTimer.current);
+      requestId.current++;
+      return;
+    }
     inspectToken(anchor, position);
   }
 
@@ -246,7 +369,8 @@ export function SourceDocument({
         onPointerMove={onPointerMove}
         onPointerLeave={() => {
           clearTimeout(hoverTimer.current);
-          hoverTimer.current = setTimeout(closeHover, 180);
+          requestId.current++;
+          scheduleDismiss();
         }}
         onScroll={closeHover}
         onKeyDown={(event) => {
@@ -263,6 +387,7 @@ export function SourceDocument({
             anchor,
             Number(anchor.dataset.sourceFrom) +
               (selectionNode?.nodeType === Node.TEXT_NODE ? (selection?.anchorOffset ?? 0) : 0),
+            true,
           );
         }}
         className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
@@ -284,6 +409,8 @@ export function SourceDocument({
                 scroll={session.scroll}
                 onChange={onTextChange}
                 onValidityChange={setValid}
+                example={example}
+                onNavigateDefinition={navigateToDefinition}
               />
             </Suspense>
           </CatchBoundary>
@@ -306,39 +433,49 @@ export function SourceDocument({
       <span id={helpId} className="sr-only">
         Hover over an identifier to inspect its original type, or select it and press F1.
       </span>
-      <Tooltip.Root
+      <Popover.Root
         open={Boolean(hover)}
         onOpenChange={(open) => {
           if (!open) closeHover();
         }}
-        disableHoverablePopup={false}
       >
-        <Tooltip.Portal>
-          <Tooltip.Positioner
+        <Popover.Portal>
+          <Popover.Positioner
             anchor={hover?.anchor}
             side="top"
             align="start"
             sideOffset={6}
             collisionPadding={12}
           >
-            <Tooltip.Popup
+            <Popover.Popup
+              ref={popup}
               id={typeId}
-              role="tooltip"
+              aria-label="Type information"
+              initialFocus={hover?.keyboard ?? false}
+              finalFocus={(interaction) => (interaction === "keyboard" ? viewport.current : false)}
               className="source-type-popup"
-              onPointerEnter={() => clearTimeout(hoverTimer.current)}
-              onPointerLeave={closeHover}
+              onPointerEnter={() => {
+                cancelDismiss();
+                clearTimeout(hoverTimer.current);
+                requestId.current++;
+              }}
+              onPointerLeave={scheduleDismiss}
+              onFocusCapture={cancelDismiss}
             >
               {hover && (
                 <>
-                  <pre>{hover.info.signature}</pre>
-                  {hover.info.documentation && <p>{hover.info.documentation}</p>}
-                  <small>Original source types</small>
+                  <Popover.Title className="sr-only">Type information</Popover.Title>
+                  <SourceTypeInfo
+                    info={hover.info}
+                    example={example}
+                    onNavigate={navigateToDefinition}
+                  />
                 </>
               )}
-            </Tooltip.Popup>
-          </Tooltip.Positioner>
-        </Tooltip.Portal>
-      </Tooltip.Root>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
     </>
   );
 }
