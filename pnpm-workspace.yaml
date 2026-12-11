@@ -1,5 +1,9 @@
 allowBuilds:
   esbuild: true
+# CodeMirror extensions must share the same state/view instances.
+overrides:
+  "@codemirror/state": 6.7.6
+  "@codemirror/view": 6.44.2
 minimumReleaseAgeExclude:
   - oidc-spa@11.0.0-rc.17 || 11.0.0-rc.18 || 11.0.0-rc.19
   - "@shadcn/registry@0.3.0"

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { generateExplorerIcons } from "./generate-explorer-icons.ts";
+import { generateSourceIntelligence } from "./generate-source-intelligence.ts";
 
 const githubRepo = "keycloakify/oidc-spa";
 const branch = "v11_overhaul";
@@ -24,7 +25,7 @@ type Example = {
 export function parseExampleDescription(description: unknown, id: string) {
   const match =
     typeof description === "string"
-      ? /^([^:\r\n]+):([\s\S]+)\s+\((\d+)\)\s*$/.exec(description)
+      ? /^([^:\r\n]+):([\s\S]+)\s+\((\d+)\)(?:\s+highlight:[^\s]+)?\s*$/.exec(description)
       : null;
 
   if (!match || !match[1].trim() || !match[2].trim() || !Number.isSafeInteger(Number(match[3]))) {
@@ -297,6 +298,7 @@ export async function syncExamples() {
     await cp(iconsDir, destinationIconsDir, { recursive: true });
     await writeFile(modulePath, generateModule(examples, commit));
     await generateExplorerIcons(examples);
+    await generateSourceIntelligence(examples);
     console.log(`[examples] Generated ${examples.length} examples from ${commit.slice(0, 12)}.`);
   } finally {
     await rm(temporaryDir, { recursive: true, force: true });

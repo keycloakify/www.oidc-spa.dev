@@ -35,4 +35,7 @@ dist-ssr
 /src/lib/examples.gen.ts
 /src/lib/explorer-icons.gen.ts
 /src/assets/explorer-icons.gen.svg
+/.cache/
+/public/example-intelligence/
+/src/lib/source-intelligence.gen.ts
 

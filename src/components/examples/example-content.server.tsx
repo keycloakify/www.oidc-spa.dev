@@ -4,6 +4,8 @@ import { getSourceLanguage, getSourceUrl, isImageFile } from "#lib/example-sourc
 import Markdown, { type Components } from "react-markdown";
 import { createHighlighter } from "shiki";
 import sources from "virtual:example-sources";
+import { sourceIntelligence } from "#lib/source-intelligence.gen";
+import { hashSource, normalizeSource } from "#lib/source-intelligence";
 
 // Vite bundles these into the server. No source filesystem or network access is needed at runtime.
 
@@ -59,23 +61,38 @@ export async function ExampleSource({ id, source }: { id: string; source: string
       </div>
     );
   }
-  const code = sources[`${id}/${source}`];
-  if (code === undefined) {
+  const raw = sources[`${id}/${source}`];
+  if (raw === undefined) {
     return (
       <p className="p-6 text-sm text-muted-foreground">
         This file cannot be previewed. Use the download button to open the original.
       </p>
     );
   }
+  const code = normalizeSource(raw);
+  const hash = await hashSource(code);
+  const entry = sourceIntelligence[`${id}/${source}`];
+  const intelligence = entry?.hash === hash ? entry : undefined;
   const html = (await highlighter).codeToHtml(code, {
     lang: getSourceLanguage(source),
     themes: { light: "github-light", dark: "github-dark" },
     defaultColor: false,
+    transformers: intelligence
+      ? [
+          {
+            span(node, _line, _column, _lineElement, token) {
+              node.properties["data-source-from"] = token.offset;
+            },
+          },
+        ]
+      : [],
   });
   return (
     <div
       className="source-highlight"
       data-lines={code.split("\n").length}
+      data-source-hash={intelligence?.hash}
+      data-intelligence-url={intelligence?.url}
       // Shiki escapes source text before generating markup; the browser receives rendered tokens only.
       // oxlint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: html }}

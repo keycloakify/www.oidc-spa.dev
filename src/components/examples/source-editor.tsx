@@ -1,5 +1,4 @@
 import { Button } from "#components/ui/button";
-import { Spinner } from "#components/ui/spinner";
 import { getSourceLanguage, getSourceUrl, isImageFile } from "#lib/example-source";
 import { type Example } from "#lib/examples";
 import {
@@ -10,9 +9,10 @@ import {
   LockKeyholeIcon,
   PanelLeftIcon,
 } from "lucide-react";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SourceExplorer } from "./source-explorer";
 import { SourceFileIcon } from "./source-icon";
+import { SourceDocument } from "./source-document";
 
 export function SourceEditor({
   example,
@@ -25,7 +25,9 @@ export function SourceEditor({
 }) {
   const [showFiles, setShowFiles] = useState(true);
   const [copied, setCopied] = useState(false);
-  const viewport = useRef<HTMLElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const editedText = useRef<{ key: string; text: string | undefined } | undefined>(undefined);
+  const documentKey = `${example.id}/${source}`;
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(false), 2000);
@@ -52,7 +54,7 @@ export function SourceEditor({
           <PanelLeftIcon />
         </Button>
       </div>
-      <div className="flex min-h-0 flex-1">
+      <div ref={viewport} className="flex min-h-0 flex-1">
         {showFiles && (
           <SourceExplorer key={example.id} id={example.id} files={example.files} source={source} />
         )}
@@ -78,7 +80,10 @@ export function SourceEditor({
                   size="icon-sm"
                   aria-label={copied ? "Source copied" : "Copy source file"}
                   onClick={() => {
-                    const text = viewport.current?.querySelector("code")?.textContent;
+                    const text =
+                      (editedText.current?.key === documentKey
+                        ? editedText.current.text
+                        : undefined) ?? viewport.current?.querySelector("code")?.textContent;
                     if (text !== undefined && text !== null)
                       void navigator.clipboard
                         .writeText(text)
@@ -91,33 +96,15 @@ export function SourceEditor({
               )}
             </div>
           </div>
-          <div className="flex min-h-8 shrink-0 items-center border-b px-3 py-1 font-mono text-[0.6875rem] text-muted-foreground">
-            <span className="truncate" title={source}>
-              {source.split("/").join(" / ")}
-            </span>
-          </div>
-          <section
-            key={`${example.id}/${source}`}
-            ref={viewport}
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Make the scrollable code region keyboard accessible.
-            tabIndex={0}
-            aria-label={`Source code of ${source}`}
-            className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          <SourceDocument
+            key={documentKey}
+            source={source}
+            onTextChange={(text) => {
+              editedText.current = { key: documentKey, text };
+            }}
           >
-            <Suspense
-              fallback={
-                <output
-                  aria-busy="true"
-                  className="flex min-h-full items-center justify-center gap-2 p-5 text-sm text-muted-foreground"
-                >
-                  <Spinner aria-hidden="true" />
-                  Loading source…
-                </output>
-              }
-            >
-              {children}
-            </Suspense>
-          </section>
+            {children}
+          </SourceDocument>
         </div>
       </div>
       <div className="flex h-7 shrink-0 items-center justify-between gap-3 border-t bg-muted/30 px-3 font-mono text-[0.625rem] text-muted-foreground">
@@ -126,7 +113,7 @@ export function SourceEditor({
           <span>{getSourceLanguage(source)}</span>
           <span className="flex items-center gap-1">
             <LockKeyholeIcon aria-hidden="true" className="size-2.5" />
-            Read-only
+            Source snapshot
           </span>
         </span>
       </div>

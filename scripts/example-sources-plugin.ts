@@ -65,7 +65,7 @@ export function exampleSourcesPlugin(): Plugin {
         output.type === "chunk" ? Object.keys(output.modules) : [],
       );
       const forbidden = modules.filter((id) =>
-        /node_modules\/(?:material-icon-theme\/|react-markdown|@shikijs\/|shiki\/|micromark(?:\/|-)|remark-parse\/|vscode-textmate\/|vscode-oniguruma\/)/.test(
+        /node_modules\/(?:typescript\/|monaco-editor\/|@codemirror\/lang-|@lezer\/javascript\/|material-icon-theme\/|react-markdown|@shikijs\/|shiki\/|micromark(?:\/|-)|remark-parse\/|vscode-textmate\/|vscode-oniguruma\/)/.test(
           id,
         ),
       );
@@ -73,6 +73,23 @@ export function exampleSourcesPlugin(): Plugin {
         throw new Error(
           `Server rendering dependencies leaked into the browser: ${forbidden.join(", ")}`,
         );
+      const chunks = Object.values(bundle).filter((output) => output.type === "chunk");
+      const eager = new Set<string>();
+      function visit(file: string) {
+        if (eager.has(file)) return;
+        eager.add(file);
+        const chunk = chunks.find((item) => item.fileName === file);
+        chunk?.imports.forEach(visit);
+      }
+      chunks.filter((item) => item.isEntry).forEach((item) => visit(item.fileName));
+      if (
+        chunks.some(
+          (item) =>
+            eager.has(item.fileName) &&
+            Object.keys(item.modules).some((id) => id.includes("/node_modules/@codemirror/")),
+        )
+      )
+        throw new Error("CodeMirror must remain lazy and load only when editing is requested.");
       const legacyChunks = Object.values(bundle)
         .filter(
           (output) =>

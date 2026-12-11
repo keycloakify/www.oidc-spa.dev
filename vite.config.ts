@@ -14,6 +14,7 @@ export default defineConfig({
     host: "localhost",
     port: 3009,
     strictPort: true,
+    watch: { ignored: ["**/.cache/**"] },
   },
   preview: { strictPort: false },
   plugins: [

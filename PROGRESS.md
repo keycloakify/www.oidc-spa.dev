@@ -1,0 +1,92 @@
+# Precomputed source intelligence
+
+## Objective and constraints
+
+Add accurate type/documentation hover to the existing RSC source viewer, followed by optional local
+editing with precomputed member suggestions. Initial examples rendering stays fast. TypeScript,
+dependency analysis, Markdown, and syntax highlighting stay off the client. Changes never update
+the live iframe. Suggestions describe the original snapshot; invalidate them when edits make them
+unreliable. Do not promise arbitrary live type checking.
+
+## Plan
+
+- [x] Inspect source snapshots and prove dependency/type resolution on TanStack Start.
+- [x] Generate hashed, per-file semantic artifacts in isolated build-only project directories.
+- [x] Extract hover signatures/documentation, source ranges, and scoped member completion data.
+- [x] Add deferred per-file metadata loading and hover to the existing server-highlighted viewer.
+- [x] Add a lazily loaded local editing mode with precomputed completion UI and reset.
+- [x] Preserve highlighting where valid; invalidate semantic anchors after unsafe edits.
+- [x] Integrate generation with sync/build and document supported languages and limitations.
+- [x] Test type accuracy, scope/narrowing, hashes, edit invalidation, and dependency isolation.
+- [x] Verify Chrome behavior, network/bundle costs, navigation, iframe preservation, and build.
+
+## Handoff
+
+- Example snapshots: ignored `public/example-sources/<id>/`; metadata: `src/lib/examples.gen.ts`.
+- Never install dependencies into public snapshots: they are served as source downloads.
+- Viewer: `src/components/examples/source-editor.tsx`; RSC output:
+  `src/components/examples/example-content.server.tsx`; source loader:
+  `src/routes/examples.$example.index.tsx`. Keep description caching and iframe mounting intact.
+- Existing Chrome tooling: `/tmp/oidc-layout-check/node_modules/playwright/`.
+- Development server on port 3009; stale SSR after HMR sometimes requires a restart before checks.
+- Baseline: clean working tree, 26 Node tests.
+
+## Current implementation
+
+- `scripts/generate-source-intelligence.ts` installs isolated dependencies under
+  `.cache/source-intelligence/<id>` with scripts disabled, copies inert source, and uses the root
+  TypeScript 6 compiler API. It honors each project's tsconfig/options, imports, and dependency versions.
+- Default generation has analyzed all 13 examples. TanStack Start: 20 files, 1,286 hover ranges,
+  no semantic diagnostics. `user` is correctly narrowed from `User_client | undefined` to `User_client`;
+  its four client properties are present in completions.
+- Artifacts are ignored `public/example-intelligence/<content hash>.json`; each includes normalized
+  source, source hash, deduplicated signatures/docs/member sets, identifier ranges, scoped bindings,
+  and conservative edit zones. The small server-only index is ignored `src/lib/source-intelligence.gen.ts`.
+- Unsupported Vue/Angular templates are untouched. Some React Router/Nuxt files need framework-generated
+  types; they are marked partial and unresolved `any` symbols are omitted.
+- Frontend first pass: `source-document.tsx` defers metadata until hover/edit intent, validates hashes,
+  delegates static hover from Shiki token offsets, and lazily imports `source-scratchpad.tsx`.
+- Scratchpad uses CodeMirror core/custom completion sources, with no language grammar extension.
+  Original highlighting is carried as decorations; edited spans lose stale highlighting. Structural
+  edits pause semantic hints until reset or a complete undo to the original document.
+- Chrome development checks pass: actual hover/type popup, no metadata/editor downloads before intent,
+  no editor downloads for hover, real character-by-character `user.` typing and member selection,
+  reset, structural invalidation, description/iframe preservation, source navigation, and mobile overflow.
+- CodeMirror state/view singletons are pinned via workspace overrides; mismatched versions were fixed.
+  No language grammar is installed. The optional editor chunk is ~105 KB gzip and stays out of initial
+  static imports; the bundle audit rejects TypeScript, Monaco, and JS grammar imports on the client.
+- All 32 tests, TypeScript, formatting, and lint pass, with only the inherited iframe sandbox warning.
+- Fresh full sync passed against commit `9a079fc9a3478ef9adfc67583f98d9d17026f2c3` on `v11_overhaul`.
+  The current index covers 300 source files across all 13 examples, sharing 214 unique artifacts.
+  Total generated JSON is ~11.7 MB raw / ~2.17 MB gzip; only the selected file is fetched on intent.
+- Full `pnpm build` passes and reuses cached analysis for all 13 projects. The final incremental Vite
+  build also passes after the keyboard-selection fix. Build logs:
+  `/tmp/oidc-layout-check/source-types-final-build.log` and `source-types-latest-build.log`.
+- Production Chrome checks pass for hover, deferred requests, real `user.` typing/member acceptance,
+  reset, structural invalidation, light/dark mode, F1 selection inspection, source navigation,
+  description/iframe preservation, and mobile overflow. No browser errors. The earlier source-loader
+  navigation regression suite also passes against production (Back/Forward/revisits reuse cached RSC).
+- First hover fetches one artifact (~28.5 KB raw for the Account example) and no CodeMirror. Editing
+  reuses that artifact and loads the ~105 KB gzip editor chunk separately. The initial viewer fetches
+  neither. Build audits keep TypeScript, JS grammars, Markdown, and Shiki off the client.
+- Temporary browser checks: `/tmp/oidc-layout-check/source-types-browser.mjs`; screenshots:
+  `type-hover.png`, `type-completion.png`, `type-editor.png`, `type-mobile.png`.
+- Commands should use `node_modules/.bin/*` while developing. `pnpm exec` briefly auto-installed after
+  dependency changes and ran the existing sync script. Upstream now appends `highlight:<path>` after
+  the ordering suffix. The sync parser now tolerates that optional hint and omits it from display
+  descriptions; its regression test and fresh complete sync pass.
+- Do not build while running browser checks against dev: `.output` changes can trigger reloads.
+  Restart dev after UI changes before hydration checks; cached SSR can otherwise send old markup.
+- Temporary generation log: `/tmp/oidc-layout-check/source-types-generation.log`.
+
+## Status
+
+Implementation complete. The default viewer remains read-only and server-highlighted; optional
+local edits never change the preview and are discarded on file navigation/reload/read-only exit.
+Structural edits pause hints; Reset or undoing the entire buffer to the original source restores them.
+Direct member completion and ordinary TS/TSX/JS hover are supported. Vue/Angular template language
+services, framework-generated virtual types, chained-expression inference, and analysis of newly
+declared variables remain future extensions, outside this snapshot-based implementation.
+
+The generated npm download snapshot was restored after build verification to avoid an unrelated
+tracked change. No commits or deployment were made. Development server: `http://localhost:3009`.

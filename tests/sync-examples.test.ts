@@ -24,6 +24,14 @@ test("extracts names and ordering without altering Markdown, URLs, or inner pare
     descriptionMd: "No space after the colon.",
     order: 2,
   });
+  assert.deepEqual(
+    parseExampleDescription(`TanStack Start: ${descriptionMd} (12) highlight:src/oidc.ts`, "demo"),
+    {
+      displayName: "TanStack Start",
+      descriptionMd,
+      order: 12,
+    },
+  );
 });
 
 test("rejects malformed example metadata with the failing example's path", () => {
