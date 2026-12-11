@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { generateExplorerIcons } from "./generate-explorer-icons.ts";
 import { generateSourceIntelligence } from "./generate-source-intelligence.ts";
+import { selectSourceFile } from "../src/lib/example-source.ts";
 
 const githubRepo = "keycloakify/oidc-spa";
 const branch = "v11_overhaul";
@@ -18,6 +19,7 @@ type Example = {
   id: string;
   displayName: string;
   descriptionMd: string;
+  defaultSource: string;
   iconUrl: string;
   files: string[];
 };
@@ -25,12 +27,12 @@ type Example = {
 export function parseExampleDescription(description: unknown, id: string) {
   const match =
     typeof description === "string"
-      ? /^([^:\r\n]+):([\s\S]+)\s+\((\d+)\)(?:\s+highlight:[^\s]+)?\s*$/.exec(description)
+      ? /^([^:\r\n]+):([\s\S]+)\s+\((\d+)\)(?:\s+highlight:([^\s]+))?\s*$/.exec(description)
       : null;
 
   if (!match || !match[1].trim() || !match[2].trim() || !Number.isSafeInteger(Number(match[3]))) {
     throw new Error(
-      `${id}/package.json must have a description formatted as "<displayName>: <descriptionMd> (<ordering>)".`,
+      `${id}/package.json must have a description formatted as "<displayName>: <descriptionMd> (<ordering>) [highlight:<relative file path>]".`,
     );
   }
 
@@ -38,6 +40,7 @@ export function parseExampleDescription(description: unknown, id: string) {
     displayName: match[1].trim(),
     descriptionMd: match[2].trim(),
     order: Number(match[3]),
+    ...(match[4] ? { defaultSource: match[4] } : {}),
   };
 }
 
@@ -55,6 +58,25 @@ export async function listFiles(directory: string, prefix = ""): Promise<string[
   }
 
   return files.toSorted();
+}
+
+/** Validate highlight hints before replacing any existing generated output. */
+export async function readExampleMetadata(directory: string, id: string) {
+  const packageJson = JSON.parse(await readFile(path.join(directory, "package.json"), "utf8"));
+  const { defaultSource: preferredSource, ...metadata } = parseExampleDescription(
+    packageJson.description,
+    id,
+  );
+  const files = await listFiles(directory);
+  let defaultSource: string;
+  try {
+    defaultSource = selectSourceFile(files, preferredSource);
+  } catch {
+    throw new Error(
+      `${id}/package.json: highlight:${preferredSource ?? ""} must name a valid file in this example.`,
+    );
+  }
+  return { id, ...metadata, defaultSource, files };
 }
 
 /** Resolve declared icons, then try the browser's conventional favicon location. */
@@ -189,8 +211,10 @@ export type Example = {
   id: string;
   /** Display name extracted from package.json. */
   displayName: string;
-  /** Markdown description extracted from package.json, without its ordering suffix. */
+  /** Markdown description, without the ordering and highlight metadata. */
   descriptionMd: string;
+  /** Initial file from the package.json highlight hint, or the standard fallback. */
+  defaultSource: string;
   /** Local favicon URL; uses the site's favicon if the deployment has none. */
   iconUrl: string;
   /** Every file path relative to the example root, including dotfiles. */
@@ -251,17 +275,7 @@ export async function syncExamples() {
     const metadata = await Promise.all(
       entries
         .filter((entry) => entry.isDirectory())
-        .map(async ({ name: id }) => {
-          const directory = path.join(sourceDir, id);
-          const packageJson = JSON.parse(
-            await readFile(path.join(directory, "package.json"), "utf8"),
-          );
-          return {
-            id,
-            ...parseExampleDescription(packageJson.description, id),
-            files: await listFiles(directory),
-          };
-        }),
+        .map(({ name: id }) => readExampleMetadata(path.join(sourceDir, id), id)),
     );
 
     if (metadata.length === 0)
@@ -272,7 +286,7 @@ export async function syncExamples() {
     await mkdir(iconsDir);
 
     const examples: Example[] = await Promise.all(
-      sortedMetadata.map(async ({ id, displayName, descriptionMd, files }) => {
+      sortedMetadata.map(async ({ id, displayName, descriptionMd, defaultSource, files }) => {
         let iconUrl = await downloadFavicon(id, iconsDir);
         if (!iconUrl) {
           const filename = `${id}.ico`;
@@ -280,7 +294,7 @@ export async function syncExamples() {
           iconUrl = `/examples-icons/${filename}`;
           console.warn(`[examples] ${id}: no deployed favicon found; using the site's favicon.`);
         }
-        return { id, displayName, descriptionMd, iconUrl, files };
+        return { id, displayName, descriptionMd, defaultSource, iconUrl, files };
       }),
     );
 

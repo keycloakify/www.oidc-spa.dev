@@ -22,7 +22,7 @@ export const Route = createFileRoute("/examples/$example/")({
     if (!example) throw notFound();
     let source: string;
     try {
-      source = selectSourceFile(example.files, deps.source);
+      source = selectSourceFile(example.files, deps.source ?? example.defaultSource);
     } catch {
       throw notFound();
     }

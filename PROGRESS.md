@@ -1,5 +1,27 @@
 # Precomputed source intelligence
 
+## Follow-up: highlighted default source
+
+- [x] Extract `highlight:<path>` from descriptions and generate a validated `defaultSource`.
+- [x] Use the example's default on entry and stack switches; preserve explicit source links.
+- [x] Cover route groups, missing/unsafe paths, Markdown preservation, and legacy fallbacks in tests.
+- [x] Refresh generated examples and verify typecheck, lint, production build, and browser navigation.
+
+Highlighted defaults complete. `scripts/sync-examples.ts` now retains the optional `highlight:<path>`
+suffix as `defaultSource`, validates it against the source manifest before replacing output, and
+omits it from description Markdown. Legacy descriptions retain the existing safe fallback. The
+`/examples` redirect, bare example URLs, and stack switches use the curated file. Explicit `?source=`
+links win, and clicking the current example preserves its selected file.
+
+Fresh sync generated all 13 examples from `9a079fc9a3478ef9adfc67583f98d9d17026f2c3`, reusing the
+cached type analysis. All 41 Node tests, TypeScript, formatting and production build pass; lint has
+only the existing three warnings. Production Chrome verifies every example's bare-URL default,
+entry redirect, README overrides, switching from README to another stack's highlighted file, route
+groups, and source navigation preserving description/iframe. Temporary check:
+`/tmp/oidc-layout-check/default-source.mjs`; build/sync logs: `default-source-build.log` and
+`default-source-sync.log` in that directory. Generated output remains ignored; no dependencies,
+commit, or deployment added. Dev server: `http://localhost:3009`.
+
 ## Follow-up: reveal workspace on interaction
 
 - [x] Align a clipped source pane below the sticky header when scrolling or using file navigation.

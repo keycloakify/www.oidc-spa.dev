@@ -10,7 +10,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "#components/ui/dropdown-menu";
-import { selectSourceFile } from "#lib/example-source";
 import {
   examples,
   getCloneCommand,
@@ -63,7 +62,7 @@ export function ExamplesWorkspace({
               to="/examples/$example"
               params={{ example: item.id }}
               search={{
-                source: item.files.includes(source) ? source : selectSourceFile(item.files),
+                source: item.id === example.id ? source : item.defaultSource,
               }}
               resetScroll={false}
               preload={false}

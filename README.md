@@ -22,9 +22,16 @@ The generated files are git-ignored:
   This separate URL prefix keeps source `index.html` files from shadowing the site's example pages.
 - `public/examples-icons/`: deployment favicons, falling back to this site's favicon when missing.
 - `src/lib/examples.gen.ts`: metadata ordered by the suffix in each example's `package.json`
-  description, with Markdown descriptions, icon URLs, complete relative file lists, and URL helpers.
+  description, with Markdown descriptions, default source paths, icon URLs, complete relative file lists,
+  and URL helpers.
 - `src/lib/explorer-icons.gen.ts` and `src/assets/explorer-icons.gen.svg`: trimmed Material Icon Theme
   associations and a shared SVG sprite containing only icons needed by the examples.
+
+An example description may end in `(<ordering>) highlight:<relative file path>`. The sync script
+stores that validated path as `defaultSource` and omits the hint from the displayed Markdown.
+Opening an example or switching stacks uses its highlighted file; an explicit `?source=` overrides
+it. Descriptions without a hint keep the README/oidc/package fallback. Invalid hints fail the sync
+before it replaces the previous snapshot.
 
 The file tree uses [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme)
 file and open/closed folder icons, compact rows, and indentation guides. Its package is a build-only

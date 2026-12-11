@@ -10,6 +10,7 @@ import {
   getIconExtension,
   listFiles,
   parseExampleDescription,
+  readExampleMetadata,
 } from "../scripts/sync-examples.ts";
 
 test("extracts names and ordering without altering Markdown, URLs, or inner parentheses", () => {
@@ -30,6 +31,7 @@ test("extracts names and ordering without altering Markdown, URLs, or inner pare
       displayName: "TanStack Start",
       descriptionMd,
       order: 12,
+      defaultSource: "src/oidc.ts",
     },
   );
 });
@@ -46,6 +48,55 @@ test("rejects malformed example metadata with the failing example's path", () =>
     "Name: Text (NaN)",
   ]) {
     assert.throws(() => parseExampleDescription(description, "broken"), /broken\/package\.json/);
+  }
+});
+
+test("uses the highlighted file, including framework route groups, and falls back without a hint", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "example-highlight-test-"));
+  const source = "app/(protected)/todo-list-api/page.tsx";
+  try {
+    await mkdir(path.join(directory, "app/(protected)/todo-list-api"), { recursive: true });
+    await writeFile(path.join(directory, source), "export default function Page() {};");
+    await writeFile(path.join(directory, "README.md"), "Read me");
+    for (const hint of [` highlight:${source}`, ""]) {
+      await writeFile(
+        path.join(directory, "package.json"),
+        JSON.stringify({ description: `Next.js: A [demo](https://example.com) (4)${hint}` }),
+      );
+      const metadata = await readExampleMetadata(directory, "next");
+      assert.equal(metadata.defaultSource, hint ? source : "README.md");
+      assert.equal(metadata.descriptionMd, "A [demo](https://example.com)");
+      assert.ok(metadata.files.includes(metadata.defaultSource));
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rejects highlighted directories, missing files, traversal, and URLs before generation", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "example-highlight-invalid-test-"));
+  try {
+    await mkdir(path.join(directory, "src"));
+    await writeFile(path.join(directory, "README.md"), "Read me");
+    for (const source of [
+      "src",
+      "src/missing.ts",
+      "../README.md",
+      "/README.md",
+      "https://example.com/README.md",
+      "src\\file.ts",
+    ]) {
+      await writeFile(
+        path.join(directory, "package.json"),
+        JSON.stringify({ description: `Demo: Description (1) highlight:${source}` }),
+      );
+      await assert.rejects(
+        readExampleMetadata(directory, "broken"),
+        /broken\/package\.json: highlight:/,
+      );
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
 });
 
@@ -116,6 +167,7 @@ test("generates an importable module with the requested exports and safely escap
       id: "demo",
       displayName: 'Demo "quoted"',
       descriptionMd: "A `code` example: ${value}\n[Link](https://example.com).",
+      defaultSource: "src/main.ts",
       iconUrl: "/examples-icons/demo.svg",
       files: [".gitignore", "src/main.ts"],
     },
