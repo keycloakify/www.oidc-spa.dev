@@ -6,11 +6,12 @@ import { createHighlighter } from "shiki";
 import sources from "virtual:example-sources";
 import { sourceIntelligence } from "#lib/source-intelligence.gen";
 import { hashSource, normalizeSource } from "#lib/source-intelligence";
+import { sourceDarkTheme, sourceLightTheme } from "#lib/source-themes.server";
 
 // Vite bundles these into the server. No source filesystem or network access is needed at runtime.
 
 const highlighter = createHighlighter({
-  themes: ["github-light", "github-dark"],
+  themes: [sourceLightTheme, sourceDarkTheme],
   langs: [
     "typescript",
     "tsx",
@@ -75,7 +76,7 @@ export async function ExampleSource({ id, source }: { id: string; source: string
   const intelligence = entry?.hash === hash ? entry : undefined;
   const html = (await highlighter).codeToHtml(code, {
     lang: getSourceLanguage(source),
-    themes: { light: "github-light", dark: "github-dark" },
+    themes: { light: sourceLightTheme.name, dark: sourceDarkTheme.name },
     defaultColor: false,
     transformers: intelligence
       ? [

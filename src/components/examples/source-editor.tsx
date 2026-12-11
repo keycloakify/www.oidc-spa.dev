@@ -37,9 +37,9 @@ export function SourceEditor({
   return (
     <section
       aria-label="Read-only source editor"
-      className="flex h-[70svh] min-h-128 min-w-0 flex-col overflow-hidden rounded-xl border bg-card lg:h-[76svh]"
+      className="source-editor flex h-[70svh] min-h-128 min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-foreground lg:h-[76svh]"
     >
-      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b bg-muted/40 px-3">
+      <div className="source-editor-titlebar flex h-11 shrink-0 items-center justify-between gap-2 border-b bg-muted px-3">
         <div className="flex items-center gap-2 text-xs font-medium">
           <FilesIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
           Source explorer
@@ -59,8 +59,8 @@ export function SourceEditor({
           <SourceExplorer key={example.id} id={example.id} files={example.files} source={source} />
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b bg-muted/15 pr-1.5">
-            <div className="flex h-full min-w-0 items-center gap-2 border-r border-t-2 border-t-primary bg-card px-3 font-mono text-xs">
+          <div className="source-editor-tabs flex h-10 shrink-0 items-center justify-between gap-2 border-b bg-muted pr-1.5">
+            <div className="source-editor-active-tab flex h-full min-w-0 items-center gap-2 border-r border-t-2 border-t-primary bg-card px-3 font-mono text-xs">
               <SourceFileIcon path={source} />
               <span className="truncate">{source.split("/").at(-1)}</span>
             </div>
@@ -108,7 +108,7 @@ export function SourceEditor({
           </SourceDocument>
         </div>
       </div>
-      <div className="flex h-7 shrink-0 items-center justify-between gap-3 border-t bg-muted/30 px-3 font-mono text-[0.625rem] text-muted-foreground">
+      <div className="source-editor-statusbar flex h-7 shrink-0 items-center justify-between gap-3 border-t bg-muted px-3 font-mono text-[0.625rem]">
         <span>{example.files.length} files</span>
         <span className="flex items-center gap-3">
           <span>{getSourceLanguage(source)}</span>

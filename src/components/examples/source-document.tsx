@@ -295,7 +295,7 @@ export function SourceDocument({
 
   return (
     <>
-      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b px-3 font-mono text-[0.6875rem] text-muted-foreground">
+      <div className="source-editor-breadcrumbs flex h-8 shrink-0 items-center justify-between gap-2 border-b px-3 font-mono text-[0.6875rem] text-muted-foreground">
         <span className="min-w-0 truncate" title={source}>
           {source.split("/").join(" / ")}
         </span>

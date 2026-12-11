@@ -1,5 +1,24 @@
 # Precomputed source intelligence
 
+## Follow-up: VS Code Modern themes
+
+- [x] Match server-rendered syntax to the inherited Dark+/Light+ token rules and Modern editor colors.
+- [x] Scope the official Modern palette to the explorer: canvas, tree, tabs, status bar, selection,
+      line numbers, focus accents, and portaled type/completion panels. Preserve site branding elsewhere.
+- [x] Verify TypeScript, formatting, lint, existing tests, and production build.
+- [x] Check both themes in Chrome, including type popups, optional editing, and navigation preservation.
+
+Modern themes complete. The palettes are scoped in `src/index.css`; server syntax data lives in
+`src/lib/source-themes.server.ts`. Both themes inherit the official Plus token rules, as VS Code does.
+Chrome production checks verify canvas/tree/tab/status colors, syntax tokens, portaled type panels,
+real `user.` completions in each theme, source navigation with description/iframe preservation, and
+mobile overflow. Theme switching reuses source markup. The definition-navigation regression also passes.
+All 35 Node tests, TypeScript, formatting and production build pass; lint has only the same three
+existing warnings documented below. Client bundle audits pass; no new dependencies or client analysis.
+Temporary checks: `/tmp/oidc-layout-check/modern-theme.mjs` and `definition-navigation.mjs`;
+screenshots `modern-dark.png`, `modern-light.png`, and `modern-*-editing.png` in that directory.
+Build log: `/tmp/oidc-layout-check/modern-theme-build.log`. No commit or deployment made.
+
 ## Follow-up: interactive hover and definitions
 
 - [x] Keep the type popup open while crossing from code to popup, reading/selecting it, or focusing links.
