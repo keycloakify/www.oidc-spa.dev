@@ -8,7 +8,7 @@ import { sectionClassName } from "#lib/section";
 const POLYFILL_DIFF = `-import Keycloak from "keycloak-js";
 +import { Keycloak } from "oidc-spa/keycloak-js";`;
 
-const KEYCLOAK_UTILS = `import { createKeycloakUtils } from "oidc-spa/keycloak";
+const KEYCLOAK_UTILS = `import { createKeycloakUtils } from "oidc-spa/keycloak-utils";
 import { getOidc } from "./oidc";
 
 const oidc = await getOidc({ assert: "user logged in" });
@@ -56,9 +56,6 @@ export function KeycloakSection() {
             direct users to registration with a small set of dedicated helpers.
           </p>
           <CodeBlock code={KEYCLOAK_UTILS} fileName="src/account.ts" />
-          <ExternalLink href={docs("/features/keycloak-utils")} className="self-start text-sm">
-            Learn more about the Keycloak utilities
-          </ExternalLink>
         </Reveal>
       </div>
     </section>

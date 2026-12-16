@@ -1,5 +1,29 @@
 # Precomputed source intelligence
 
+## Follow-up: focus landing page links on examples
+
+- [x] Keep only Examples/GitHub hero actions; send setup intro to the internal examples page.
+- [x] Remove outdated documentation navigation and feature links; retain security/session/migration links.
+- [x] Keep only footer socials; add React/Angular OIDC alternatives; fix Keycloak import and API caption.
+- [x] Verify TypeScript, lint, formatting, build, and desktop/mobile rendering and links.
+
+Landing page link/copy update complete. Hero actions now link internally to Examples and externally
+to GitHub; its provider logos are informational. Generic header Docs links, provider/setup guide
+links, and the four requested feature-documentation CTAs were removed. The setup prompt itself still
+uses the current GitHub examples/AGENTS guide. Security, auto logout, session restoration, and
+keycloak-js migration links remain. The footer now contains GitHub/Discord/npm only. Browser-side
+OIDC alternatives include react-oidc-context and keycloak-angular; the Keycloak utilities snippet
+imports `oidc-spa/keycloak-utils`, and the architecture diagram uses the requested OAuth-protected API
+caption and allows any token-validation library.
+
+TypeScript, formatting, production build and diff checks pass; lint has only the same three existing
+warnings. Chrome desktop/mobile checks validate the two hero destinations, the exact allowed set of
+documentation links, removal of old CTAs, new alternatives, socials-only footer, import sample, copy,
+mobile menu, no horizontal overflow, and real navigation to Examples. Visual snapshots confirm the
+longer API caption fits both layouts. Temporary check: `/tmp/oidc-layout-check/landing-links.mjs`;
+screenshots `landing-links-{desktop,mobile}.png`, `landing-footer-{desktop,mobile}.png`; build log
+`landing-links-build.log`. No dependencies, commit, or deployment added.
+
 ## Follow-up: highlighted default source
 
 - [x] Extract `highlight:<path>` from descriptions and generate a validated `defaultSource`.

@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#components/ui/dropdown-menu";
-import { DISCORD_URL, DOCUMENTATION_URL, GITHUB_REPO_URL, NPM_PACKAGE_URL } from "#constants";
+import { DISCORD_URL, GITHUB_REPO_URL, NPM_PACKAGE_URL } from "#constants";
 import { cn } from "#lib/utils";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRightIcon, MenuIcon } from "lucide-react";
@@ -48,15 +48,6 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <nav className="hidden items-center gap-1 md:flex">
-            <a
-              href={DOCUMENTATION_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(navLinkClassName, "flex items-center gap-1")}
-            >
-              Docs
-              <ExternalMark />
-            </a>
             <Link to="/examples" className={navLinkClassName}>
               Examples
             </Link>
@@ -92,12 +83,6 @@ export function SiteHeader() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
-                <DropdownMenuItem
-                  render={<a href={DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer" />}
-                >
-                  Docs
-                  <ExternalMark className="ms-auto" />
-                </DropdownMenuItem>
                 <DropdownMenuItem
                   render={<Link to="/examples" />}
                   className="aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"

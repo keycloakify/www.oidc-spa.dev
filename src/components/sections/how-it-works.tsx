@@ -78,6 +78,8 @@ const approaches: Approach[] = [
       { name: "angular-oauth2-oidc", href: "https://www.npmjs.com/package/angular-oauth2-oidc" },
       { name: "auth0-spa-js", href: "https://www.npmjs.com/package/@auth0/auth0-spa-js" },
       { name: "msal-browser", href: "https://www.npmjs.com/package/@azure/msal-browser" },
+      { name: "react-oidc-context", href: "https://github.com/authts/react-oidc-context" },
+      { name: "keycloak-angular", href: "https://github.com/mauriciovigolo/keycloak-angular" },
     ],
     description:
       "A public client with no secret. The browser gets tokens from your IAM platform and sends an access token to your APIs.",

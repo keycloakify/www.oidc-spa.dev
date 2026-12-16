@@ -1,11 +1,9 @@
 import { CodeLines } from "#components/code-block";
 import { CopyButton } from "#components/copy-button";
-import { ExternalLink } from "#components/external-link";
 import { ProviderLogo } from "#components/provider-logos";
 import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { Tabs, TabsList, TabsTrigger } from "#components/ui/tabs";
-import { docs } from "#constants";
 import { type Provider, PROVIDERS } from "#lib/providers";
 import { sectionClassName } from "#lib/section";
 import { cn } from "#lib/utils";
@@ -140,12 +138,6 @@ export function MultipleApis() {
               }
             />
           </Tabs>
-          <ExternalLink
-            href={docs("/features/talking-to-multiple-apis-with-different-access-tokens")}
-            className="self-start text-sm"
-          >
-            Learn more about multiple access tokens
-          </ExternalLink>
         </Reveal>
       </div>
     </section>

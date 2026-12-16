@@ -5,13 +5,14 @@ import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { TechLogo } from "#components/tech-logos";
 import { Button } from "#components/ui/button";
-import { docs, DOCUMENTATION_URL, EXAMPLES_URL, GITHUB_REPO_URL } from "#constants";
-import { getProviderGuideUrl, type Provider, PROVIDERS } from "#lib/providers";
+import { EXAMPLES_URL, GITHUB_REPO_URL } from "#constants";
+import { type Provider, PROVIDERS } from "#lib/providers";
 import { GETTING_STARTED_ID, sectionClassName } from "#lib/section";
 import { cn } from "#lib/utils";
 import { ArrowUpRightIcon, CodeIcon, InfoIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import * as m from "motion/react-m";
 import { Fragment, useState } from "react";
+import { Link } from "@tanstack/react-router";
 
 const OTHER_PLATFORM = "Other provider supporting public OIDC clients";
 const PLATFORMS = [...PROVIDERS, OTHER_PLATFORM] as const;
@@ -44,26 +45,20 @@ const DEPLOYMENT_DESCRIPTIONS: Record<Deployment, string> = {
   SSG: "The frontend is served as static files through a CDN. Public pages and the layout are rendered at build time.",
 };
 
-const BACKEND_GUIDE = (slug: string) =>
-  docs(`/integration-guides/backend-token-validation/${slug}`);
-
-/** Every API backend, with the guide for validating access tokens in it. */
-const BACKEND_GUIDE_URLS = {
-  "TanStack Start Server Functions and API Routes": BACKEND_GUIDE("tanstack-start"),
-  "Next.js API Routes": docs("/integration-guides/next.js"),
-  "Nuxt Server Routes": docs("/integration-guides/nuxt"),
-  "React Router Framework Server Loaders and Server Actions": docs(
-    "/integration-guides/react-router",
-  ),
-  tRPC: BACKEND_GUIDE("trpc"),
-  NestJS: BACKEND_GUIDE("nestjs"),
-  Express: BACKEND_GUIDE("express.js"),
-  Fastify: BACKEND_GUIDE("fastify"),
-  Hono: BACKEND_GUIDE("hono"),
-  Koa: BACKEND_GUIDE("koa"),
-  "Non-JS API Server": docs("/resources/jwt-of-the-access-token"),
-} as const;
-type Backend = keyof typeof BACKEND_GUIDE_URLS;
+const BACKENDS = [
+  "TanStack Start Server Functions and API Routes",
+  "Next.js API Routes",
+  "Nuxt Server Routes",
+  "React Router Framework Server Loaders and Server Actions",
+  "tRPC",
+  "NestJS",
+  "Express",
+  "Fastify",
+  "Hono",
+  "Koa",
+  "Non-JS API Server",
+] as const;
+type Backend = (typeof BACKENDS)[number];
 
 const STANDALONE_BACKENDS: Backend[] = ["tRPC", "NestJS", "Express", "Fastify", "Hono", "Koa"];
 
@@ -255,8 +250,7 @@ export function GettingStarted() {
         <Note>
           It needs to support public clients: Authorization Code Flow with PKCE, no client secret,
           silent session restoration with <code className="font-mono">prompt=none</code>, and
-          configurable CORS on the token endpoint.{" "}
-          <ExternalLink href={getProviderGuideUrl("Other")}>See the requirements</ExternalLink>.
+          configurable CORS on the token endpoint.
         </Note>
       )}
     </OptionGroup>,
@@ -294,10 +288,7 @@ export function GettingStarted() {
       renderIcon={(option) => <OptionLogo option={option} />}
     >
       {backend === "Non-JS API Server" && (
-        <Note>
-          Validate the access token with any JWT library,{" "}
-          <ExternalLink href={BACKEND_GUIDE_URLS["Non-JS API Server"]}>here is how</ExternalLink>.
-        </Note>
+        <Note>Validate the access token with any JWT library.</Note>
       )}
     </OptionGroup>,
     ...(deployment === undefined
@@ -321,7 +312,14 @@ export function GettingStarted() {
         <SectionHeading eyebrow="Getting started" title="One library for all your auth needs.">
           <p>
             A single MIT library covering authentication and authorization. Build your setup prompt
-            below, or head over to <ExternalLink href={DOCUMENTATION_URL}>the docs</ExternalLink>.
+            below, or head over to{" "}
+            <Link
+              to="/examples"
+              className="font-medium text-foreground underline decoration-brand/60 underline-offset-4 transition-colors duration-200 ease-out hover:decoration-brand"
+            >
+              the examples
+            </Link>
+            .
           </p>
         </SectionHeading>
       </Reveal>

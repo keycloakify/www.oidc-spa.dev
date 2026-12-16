@@ -1,10 +1,8 @@
 import { CodeLines } from "#components/code-block";
 import { CopyButton } from "#components/copy-button";
-import { ExternalLink } from "#components/external-link";
 import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { Tabs, TabsList, TabsTrigger } from "#components/ui/tabs";
-import { docs } from "#constants";
 import { sectionClassName } from "#lib/section";
 import { useState } from "react";
 
@@ -109,12 +107,6 @@ export function Testability() {
               mode that does not require real authentication.
             </p>
           </SectionHeading>
-          <ExternalLink
-            href={docs("/integration-guides/backend-token-validation/mock-modes")}
-            className="self-start"
-          >
-            Learn more about mock modes
-          </ExternalLink>
         </Reveal>
 
         <Reveal className="min-w-0">

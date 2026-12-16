@@ -1,10 +1,8 @@
 import { CodeLines } from "#components/code-block";
 import { CopyButton } from "#components/copy-button";
-import { ExternalLink } from "#components/external-link";
 import { Reveal } from "#components/reveal";
 import { SectionHeading } from "#components/section-heading";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#components/ui/tabs";
-import { docs } from "#constants";
 import { sectionClassName } from "#lib/section";
 import { cn } from "#lib/utils";
 import { useState } from "react";
@@ -214,7 +212,6 @@ export function UserObject() {
             own API, or a combination of those sources.
           </p>
         </SectionHeading>
-        <ExternalLink href={docs("/features/user")}>Learn more about the user object</ExternalLink>
       </Reveal>
 
       <div className="mx-auto mt-12 grid max-w-6xl gap-10 sm:mt-16 lg:grid-cols-2 lg:gap-6">

@@ -171,10 +171,11 @@ export function ArchitectureDiagram(props: { className?: string }) {
               <ServerIcon aria-hidden="true" className="size-4" />
             </IconBox>
           }
-          title="Your API"
+          title="Your OAuth Protected API"
           subtitle={
             <>
-              using <code className="font-mono">oidc-spa/server</code>
+              using <code className="font-mono">oidc-spa/server</code> (or another token validation
+              library)
             </>
           }
           isActive={step.focus === "api"}

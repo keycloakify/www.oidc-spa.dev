@@ -1,12 +1,13 @@
 import { ArchitectureDiagram } from "#components/architecture-diagram";
 import { GithubIcon } from "#components/brand-icons";
 import { ProviderLogo } from "#components/provider-logos";
-import { getProviderGuideUrl, PROVIDERS } from "#lib/providers";
-import { Button } from "#components/ui/button";
-import { DOCUMENTATION_URL, GITHUB_REPO_URL } from "#constants";
+import { PROVIDERS } from "#lib/providers";
+import { buttonVariants } from "#components/ui/button";
+import { GITHUB_REPO_URL } from "#constants";
 import { revealVariants, staggerVariants } from "#lib/motion";
-import { GETTING_STARTED_ID } from "#lib/section";
-import { BookOpenIcon, PlusIcon } from "lucide-react";
+import { cn } from "#lib/utils";
+import { Link } from "@tanstack/react-router";
+import { PlusIcon } from "lucide-react";
 import * as m from "motion/react-m";
 
 export function Hero() {
@@ -41,34 +42,19 @@ export function Hero() {
             variants={revealVariants}
             className="mt-2 flex flex-wrap items-center justify-center gap-3"
           >
-            <Button
-              size="lg"
-              nativeButton={false}
-              render={<a href={`#${GETTING_STARTED_ID}`} />}
-              className="h-10 px-4"
-            >
-              Getting started
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              nativeButton={false}
-              render={<a href={DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer" />}
-              className="h-10 px-4"
-            >
-              <BookOpenIcon data-icon="inline-start" />
-              Docs
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              nativeButton={false}
-              render={<a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" />}
-              className="h-10 px-4"
+            <Link to="/examples" className={cn(buttonVariants({ size: "lg" }), "h-10 px-4")}>
+              See the examples
+            </Link>
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-10 px-4")}
             >
               <GithubIcon data-icon="inline-start" />
               GitHub
-            </Button>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </m.div>
           <m.div variants={revealVariants} className="mt-6 flex flex-col items-center gap-3">
             <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -77,18 +63,17 @@ export function Hero() {
             <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               {PROVIDERS.map((provider) => (
                 <li key={provider}>
-                  <ProviderLink href={getProviderGuideUrl(provider)}>
+                  <ProviderLabel>
                     <ProviderLogo provider={provider} className="size-5" />
                     {provider}
-                  </ProviderLink>
+                  </ProviderLabel>
                 </li>
               ))}
               <li>
-                <ProviderLink href={getProviderGuideUrl("Other")}>
+                <ProviderLabel>
                   <PlusIcon aria-hidden="true" className="size-4" />
-                  {/* The guide lists what "compatible" means: public clients, PKCE, prompt=none, CORS. */}
                   Other compatible providers
-                </ProviderLink>
+                </ProviderLabel>
               </li>
             </ul>
           </m.div>
@@ -102,19 +87,11 @@ export function Hero() {
   );
 }
 
-/** A provider in the hero row, linking to its setup guide. */
-function ProviderLink(props: { href: string; children: React.ReactNode }) {
-  const { href, children } = props;
-
+/** Provider marks remain visible without linking to the outdated setup guides. */
+function ProviderLabel({ children }: { children: React.ReactNode }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors duration-200 ease-out outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
+    <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
       {children}
-      <span className="sr-only">setup guide (opens in a new tab)</span>
-    </a>
+    </span>
   );
 }
