@@ -72,6 +72,7 @@ export function ExampleFrame({ example }: { example: Example }) {
         <iframe
           ref={iframeRef}
           src={src}
+          allow={`publickey-credentials-get ${iframeMessageOrigin}; publickey-credentials-create ${iframeMessageOrigin}`}
           title={`${example.displayName} live example`}
           className="block min-h-0 w-full flex-1 border-0 bg-black"
         />
