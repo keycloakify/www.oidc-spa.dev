@@ -37,6 +37,8 @@ export default defineConfig({
     rsc(),
     react(),
     tailwindcss(),
-    oidcSpa(),
+    oidcSpa({
+        redirectUriPath: "/openid-callback/"
+    }),
   ],
 });
